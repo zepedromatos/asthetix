@@ -1,0 +1,24 @@
+# Elixir/Phoenix
+/_build/
+/deps/
+/cover/
+/doc/
+/.fetch
+erl_crash.dump
+*.ez
+*.beam
+/tmp/
+/priv/static/assets/
+/priv/static/cache_manifest.json
+/assets/node_modules/
+/priv/plts/
+# Env & secrets
+.env
+.env.*
+*.pem
+# OS / editors
+.DS_Store
+.elixir_ls/
+.lexical/
+.vscode/
+.idea/
