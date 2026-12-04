@@ -127,3 +127,4 @@ sequenceDiagram
 | ADR-08 | AI provider (Phase 2d): Mistral La Plateforme (EU) by default, Claude on AWS Bedrock (EU region) as challenger, behind one adapter | Sovereignty consistent with ADR-03; choose on evals | Phase 2d start (see spec 06 §4) |
 | ADR-09 | Org → Clinic tenancy from day one | Clinic groups are common; expensive to change later | — |
 | ADR-10 | Separate `clinic_patients` from the global `patients` | Lets patients link across clinics without leaking that to the clinics | — |
+| ADR-11 | One DB role for migrations and runtime, with `FORCE ROW LEVEL SECURITY` on every tenant table; boot fails if the role is a superuser or has `BYPASSRLS` (`Asthetix.DbGuard`) | Works whether or not the managed Postgres allows `CREATE ROLE`; the owner is still bound by FORCE RLS | **Provisional:** confirm on the staging add-on (docs/ops/staging.md). If `CREATE ROLE` is allowed, revisit a separate migration owner |

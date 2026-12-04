@@ -115,6 +115,8 @@ defmodule Asthetix.MixProject do
       test: ["ecto.create --quiet", "ecto.migrate --quiet", "test"],
       "assets.setup": ["tailwind.install --if-missing", "esbuild.install --if-missing"],
       "assets.build": ["compile", "tailwind asthetix", "esbuild asthetix"],
+      # Clever Cloud build goal (CC_MIX_BUILD_GOAL=cc.build); see docs/ops/staging.md.
+      "cc.build": ["compile", "assets.setup", "assets.deploy"],
       "assets.deploy": [
         "tailwind asthetix --minify",
         "esbuild asthetix --minify",

@@ -21,6 +21,10 @@ defmodule AsthetixWeb.Router do
     plug AsthetixWeb.PlatformAdmin
   end
 
+  pipeline :staging_mailbox do
+    plug AsthetixWeb.StagingMailbox
+  end
+
   pipeline :api do
     plug :accepts, ["json"]
   end
@@ -54,6 +58,13 @@ defmodule AsthetixWeb.Router do
 
       forward "/mailbox", Plug.Swoosh.MailboxPreview
     end
+  end
+
+  # Staging only (404 unless STAGING_MAILBOX_PASSWORD is set).
+  scope "/staging" do
+    pipe_through [:browser, :staging_mailbox]
+
+    forward "/mailbox", Plug.Swoosh.MailboxPreview
   end
 
   ## Operator tooling (platform admins only; spec 03 §platform)
