@@ -10,17 +10,18 @@ defmodule Asthetix.Migration do
         enable_rls(:access_events, patient: true)
       end
 
-  The `*_sql/2` functions return the raw SQL so tests can apply exactly the same
-  statements to throwaway tables.
+  The `*_statements` functions return the raw SQL statements (one per element:
+  Postgres won't run several commands in one prepared statement), so tests can
+  apply exactly the same SQL to throwaway tables.
   """
 
-  import Ecto.Migration, only: [execute: 2]
+  import Ecto.Migration, only: [execute: 2, repo: 0]
 
   @doc "Makes `table` insert-only: UPDATE, DELETE and TRUNCATE raise."
   @spec insert_only(atom() | String.t()) :: :ok
   def insert_only(table) do
-    {up, down} = insert_only_sql(table)
-    execute(up, down)
+    {up, down} = insert_only_statements(table)
+    execute(fn -> run_all(up) end, fn -> run_all(down) end)
   end
 
   @doc """
@@ -30,36 +31,40 @@ defmodule Asthetix.Migration do
   Options:
     * `:patient` – also allow rows whose `patient_id` matches `asthetix.patient_id`
       (patient context, read-only by convention). Default `false`.
+    * `:append` – `:scoped` (default) applies the same condition to writes
+      (`WITH CHECK`). `:anywhere` lets any session INSERT (but still only read
+      in scope); use it only for append-only logs that must never lose an entry,
+      such as `audit_events` (spec 02 §7).
   """
   @spec enable_rls(atom() | String.t(), keyword()) :: :ok
   def enable_rls(table, opts \\ []) do
-    {up, down} = enable_rls_sql(table, opts)
-    execute(up, down)
+    {up, down} = enable_rls_statements(table, opts)
+    execute(fn -> run_all(up) end, fn -> run_all(down) end)
   end
 
   @doc false
-  @spec insert_only_sql(atom() | String.t()) :: {String.t(), String.t()}
-  def insert_only_sql(table) do
+  @spec insert_only_statements(atom() | String.t()) :: {[String.t()], [String.t()]}
+  def insert_only_statements(table) do
     t = ident!(table)
 
-    up = """
-    CREATE TRIGGER #{t}_insert_only BEFORE UPDATE OR DELETE ON #{t}
-      FOR EACH ROW EXECUTE FUNCTION asthetix_forbid_mutation();
-    CREATE TRIGGER #{t}_no_truncate BEFORE TRUNCATE ON #{t}
-      FOR EACH STATEMENT EXECUTE FUNCTION asthetix_forbid_mutation();
-    """
+    up = [
+      "CREATE TRIGGER #{t}_insert_only BEFORE UPDATE OR DELETE ON #{t} " <>
+        "FOR EACH ROW EXECUTE FUNCTION asthetix_forbid_mutation()",
+      "CREATE TRIGGER #{t}_no_truncate BEFORE TRUNCATE ON #{t} " <>
+        "FOR EACH STATEMENT EXECUTE FUNCTION asthetix_forbid_mutation()"
+    ]
 
-    down = """
-    DROP TRIGGER IF EXISTS #{t}_no_truncate ON #{t};
-    DROP TRIGGER IF EXISTS #{t}_insert_only ON #{t};
-    """
+    down = [
+      "DROP TRIGGER IF EXISTS #{t}_no_truncate ON #{t}",
+      "DROP TRIGGER IF EXISTS #{t}_insert_only ON #{t}"
+    ]
 
     {up, down}
   end
 
   @doc false
-  @spec enable_rls_sql(atom() | String.t(), keyword()) :: {String.t(), String.t()}
-  def enable_rls_sql(table, opts \\ []) do
+  @spec enable_rls_statements(atom() | String.t(), keyword()) :: {[String.t()], [String.t()]}
+  def enable_rls_statements(table, opts \\ []) do
     t = ident!(table)
 
     condition =
@@ -67,22 +72,39 @@ defmodule Asthetix.Migration do
         do: "(#{clinic_clause()}) OR (#{patient_clause()})",
         else: clinic_clause()
 
-    up = """
-    ALTER TABLE #{t} ENABLE ROW LEVEL SECURITY;
-    ALTER TABLE #{t} FORCE ROW LEVEL SECURITY;
-    CREATE POLICY #{t}_tenant_isolation ON #{t}
-      USING (#{condition})
-      WITH CHECK (#{condition});
-    """
+    policies =
+      case Keyword.get(opts, :append, :scoped) do
+        :scoped ->
+          [
+            "CREATE POLICY #{t}_tenant_isolation ON #{t} " <>
+              "USING (#{condition}) WITH CHECK (#{condition})"
+          ]
 
-    down = """
-    DROP POLICY IF EXISTS #{t}_tenant_isolation ON #{t};
-    ALTER TABLE #{t} NO FORCE ROW LEVEL SECURITY;
-    ALTER TABLE #{t} DISABLE ROW LEVEL SECURITY;
-    """
+        :anywhere ->
+          [
+            "CREATE POLICY #{t}_tenant_read ON #{t} FOR SELECT USING (#{condition})",
+            "CREATE POLICY #{t}_append ON #{t} FOR INSERT WITH CHECK (true)"
+          ]
+      end
+
+    up =
+      [
+        "ALTER TABLE #{t} ENABLE ROW LEVEL SECURITY",
+        "ALTER TABLE #{t} FORCE ROW LEVEL SECURITY"
+      ] ++ policies
+
+    down = [
+      "DROP POLICY IF EXISTS #{t}_tenant_isolation ON #{t}",
+      "DROP POLICY IF EXISTS #{t}_tenant_read ON #{t}",
+      "DROP POLICY IF EXISTS #{t}_append ON #{t}",
+      "ALTER TABLE #{t} NO FORCE ROW LEVEL SECURITY",
+      "ALTER TABLE #{t} DISABLE ROW LEVEL SECURITY"
+    ]
 
     {up, down}
   end
+
+  defp run_all(statements), do: Enum.each(statements, &repo().query!(&1, [], log: :info))
 
   # Session settings are set per transaction by Repo.scoped/2 (spec 03 §6).
   # Once a custom setting has been used in a session it reverts to '' (not NULL)

@@ -286,7 +286,9 @@ Note: toxin units can't be compared across brands. Reports always group units **
 For search results, one event is logged per patient appearing in a result page (`search_result`), so a patient can see that they showed up in a search.
 
 ### audit_events (writes and admin actions)
-`at`, `actor_user_id`, `action` (e.g. `membership.end`, `patient.link`, `doctor.verify`, `export.csv`, `login.success`, `login.failure`, `login.new_device`), `subject_table`, `subject_id`, `metadata` (jsonb, no clinical payload).
+`at`, `actor_user_id`, `action` (e.g. `membership.end`, `patient.link`, `doctor.verify`, `export.csv`, `login.success`, `login.failure`, `login.new_device`), `clinic_id` (nullable: null for platform-level events such as logins), `subject_table`, `subject_id`, `metadata` (jsonb, no clinical payload; enforced in code), `request_id`, `ip_hash`.
+
+RLS on `audit_events` uses `append: :anywhere` (spec 03 §6): **any session may insert** (an audit entry must never be lost because the actor had no scope yet, e.g. a failed login), but **reads stay limited to the clinics in scope**. Platform-level rows (no clinic) are read only through a dedicated platform-admin path (M1).
 
 ## 8. Retention policies
 
