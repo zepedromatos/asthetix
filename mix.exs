@@ -11,7 +11,12 @@ defmodule Asthetix.MixProject do
       aliases: aliases(),
       deps: deps(),
       compilers: [:phoenix_live_view] ++ Mix.compilers(),
-      listeners: [Phoenix.CodeReloader]
+      listeners: [Phoenix.CodeReloader],
+      dialyzer: [
+        plt_local_path: "priv/plts",
+        plt_core_path: "priv/plts",
+        plt_add_apps: [:mix, :ex_unit]
+      ]
     ]
   end
 
@@ -72,7 +77,24 @@ defmodule Asthetix.MixProject do
       {:gettext, "~> 1.0"},
       {:jason, "~> 1.2"},
       {:dns_cluster, "~> 0.2.0"},
-      {:bandit, "~> 1.5"}
+      {:bandit, "~> 1.5"},
+
+      # Asthetix (spec 01 §2). Libraries that need config/migrations
+      # (oban, error_tracker, ex_cldr, nimble_totp) are added by the task that configures them.
+      {:uniq, "~> 0.6"},
+      {:cloak_ecto, "~> 1.3"},
+      {:flop, "~> 0.26"},
+      {:flop_phoenix, "~> 0.24"},
+      {:hammer, "~> 7.0"},
+
+      # Quality & testing
+      {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
+      {:dialyxir, "~> 1.4", only: [:dev, :test], runtime: false},
+      {:sobelow, "~> 0.13", only: [:dev, :test], runtime: false},
+      {:mix_audit, "~> 2.1", only: [:dev, :test], runtime: false},
+      {:phoenix_test, "~> 0.7", only: :test, runtime: false},
+      {:stream_data, "~> 1.1", only: [:dev, :test]},
+      {:ex_machina, "~> 2.8", only: :test}
     ]
   end
 
@@ -95,7 +117,16 @@ defmodule Asthetix.MixProject do
         "esbuild asthetix --minify",
         "phx.digest"
       ],
-      precommit: ["compile --warnings-as-errors", "deps.unlock --unused", "format", "test"]
+      precommit: [
+        "compile --warnings-as-errors",
+        "deps.unlock --unused",
+        "format",
+        "credo --strict",
+        "sobelow --config",
+        "deps.audit",
+        "test",
+        "dialyzer"
+      ]
     ]
   end
 end

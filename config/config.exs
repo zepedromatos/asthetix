@@ -9,7 +9,14 @@ import Config
 
 config :asthetix,
   ecto_repos: [Asthetix.Repo],
-  generators: [timestamp_type: :utc_datetime, binary_id: true]
+  generators: [timestamp_type: :utc_datetime_usec, binary_id: true]
+
+# UUIDv7 primary keys are generated in the app (Asthetix.Schema);
+# migrations default to binary_id + microsecond UTC timestamps (spec 02).
+config :asthetix, Asthetix.Repo,
+  migration_primary_key: [type: :binary_id],
+  migration_foreign_key: [type: :binary_id],
+  migration_timestamps: [type: :utc_datetime_usec]
 
 # Configure the endpoint
 config :asthetix, AsthetixWeb.Endpoint,

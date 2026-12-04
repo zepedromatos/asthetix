@@ -1,0 +1,116 @@
+name: ci
+
+on:
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  MIX_ENV: test
+
+jobs:
+  # On feature branches: resolve deps (mix.lock) and apply `mix format`, committing the result.
+  # Pushes made with GITHUB_TOKEN don't trigger new runs, so later jobs check out the new SHA.
+  autofix:
+    runs-on: ubuntu-24.04
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: erlef/setup-beam@v1
+        with: { version-file: .tool-versions, version-type: strict }
+      - uses: actions/cache@v5
+        with:
+          path: deps
+          key: deps-${{ runner.os }}-${{ hashFiles('mix.lock', '.tool-versions') }}
+          restore-keys: deps-${{ runner.os }}-
+      - run: mix deps.get
+      - name: Format (feature branches only)
+        if: github.ref != 'refs/heads/main'
+        run: mix format
+      - id: commit
+        run: |
+          if [ "${GITHUB_REF}" != "refs/heads/main" ] && [ -n "$(git status --porcelain)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "chore(ci): autofix (mix format / mix.lock)"
+            git push
+          fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  lint:
+    needs: autofix
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with: { ref: "${{ needs.autofix.outputs.sha }}" }
+      - uses: erlef/setup-beam@v1
+        with: { version-file: .tool-versions, version-type: strict }
+      - uses: actions/cache@v5
+        with:
+          path: |
+            deps
+            _build
+          key: build-test-${{ runner.os }}-${{ hashFiles('mix.lock', '.tool-versions') }}
+          restore-keys: build-test-${{ runner.os }}-
+      - run: mix deps.get
+      - run: mix deps.unlock --check-unused
+      - run: mix compile --warnings-as-errors
+      - run: mix format --check-formatted
+      - run: mix credo --strict
+      - run: mix sobelow --config
+      - run: mix deps.audit
+
+  test:
+    needs: autofix
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v6
+        with: { ref: "${{ needs.autofix.outputs.sha }}" }
+      - uses: erlef/setup-beam@v1
+        with: { version-file: .tool-versions, version-type: strict }
+      - uses: actions/cache@v5
+        with:
+          path: |
+            deps
+            _build
+          key: build-test-${{ runner.os }}-${{ hashFiles('mix.lock', '.tool-versions') }}
+          restore-keys: build-test-${{ runner.os }}-
+      - run: mix deps.get
+      - run: mix test --warnings-as-errors
+
+  dialyzer:
+    needs: autofix
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with: { ref: "${{ needs.autofix.outputs.sha }}" }
+      - uses: erlef/setup-beam@v1
+        with: { version-file: .tool-versions, version-type: strict }
+      - uses: actions/cache@v5
+        with:
+          path: |
+            deps
+            _build
+            priv/plts
+          key: dialyzer-${{ runner.os }}-${{ hashFiles('mix.lock', '.tool-versions') }}
+          restore-keys: dialyzer-${{ runner.os }}-
+      - run: mix deps.get
+      - run: mix dialyzer --format github
