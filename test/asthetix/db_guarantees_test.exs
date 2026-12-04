@@ -17,7 +17,9 @@ defmodule Asthetix.DbGuaranteesTest do
     test "rejects UPDATE, even for a privileged role", %{table: table} do
       insert_probe!(table, Ecto.UUID.generate())
 
-      assert {:error, error} = in_savepoint(fn -> Repo.query!("UPDATE #{table} SET note = 'x'") end)
+      assert {:error, error} =
+               in_savepoint(fn -> Repo.query!("UPDATE #{table} SET note = 'x'") end)
+
       assert pg_code(error) == :restrict_violation
       assert error.postgres.message =~ "insert-only"
     end

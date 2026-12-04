@@ -32,7 +32,9 @@ defmodule Asthetix.RLSHelpers do
     end
 
     if Keyword.get(opts, :rls, true) do
-      {sql, _} = Asthetix.Migration.enable_rls_sql(table, patient: Keyword.get(opts, :patient, true))
+      {sql, _} =
+        Asthetix.Migration.enable_rls_sql(table, patient: Keyword.get(opts, :patient, true))
+
       exec_multi!(sql)
     end
 
