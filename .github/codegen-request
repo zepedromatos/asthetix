@@ -1,1 +1,0 @@
-mix phx.gen.auth Accounts User users --live
