@@ -33,7 +33,9 @@ defmodule Asthetix.RLSHelpers do
 
     if Keyword.get(opts, :rls, true) do
       {statements, _} =
-        Asthetix.Migration.enable_rls_statements(table, patient: Keyword.get(opts, :patient, true))
+        Asthetix.Migration.enable_rls_statements(table,
+          patient: Keyword.get(opts, :patient, true)
+        )
 
       Enum.each(statements, &Repo.query!/1)
     end
