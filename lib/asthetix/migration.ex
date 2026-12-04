@@ -92,9 +92,10 @@ defmodule Asthetix.Migration do
     up = """
     ALTER TABLE #{t} ENABLE ROW LEVEL SECURITY;
     ALTER TABLE #{t} FORCE ROW LEVEL SECURITY;
-    #{policies}    \"""
+    #{policies}
+    """
 
-    down = \"""
+    down = """
     DROP POLICY IF EXISTS #{t}_tenant_isolation ON #{t};
     DROP POLICY IF EXISTS #{t}_tenant_read ON #{t};
     DROP POLICY IF EXISTS #{t}_append ON #{t};
