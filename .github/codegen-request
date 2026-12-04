@@ -1,1 +1,0 @@
-mix gettext.extract --merge

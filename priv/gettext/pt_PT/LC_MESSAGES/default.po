@@ -3,85 +3,129 @@ msgid ""
 msgstr ""
 "Language: pt_PT\n"
 
+#: lib/asthetix_web/live/user_live/settings.ex:129
+#, elixir-autogen, elixir-format
 msgid "A link to confirm your email change has been sent to the new address."
 msgstr "Enviámos uma ligação para o novo endereço para confirmar a alteração de email."
 
+#: lib/asthetix_web/live/user_live/settings.ex:14
+#, elixir-autogen, elixir-format
 msgid "Account Settings"
 msgstr "Definições da conta"
 
+#: lib/asthetix_web/controllers/page_html/home.html.heex:7
+#, elixir-autogen, elixir-format
 msgid "Account settings"
 msgstr "Definições da conta"
 
+#: lib/asthetix_web/components/core_components.ex:376
+#, elixir-autogen, elixir-format
 msgid "Actions"
 msgstr "Ações"
 
+#: lib/asthetix_web/controllers/user_end_sessions_controller.ex:39
+#, elixir-autogen, elixir-format
 msgid "All sessions were ended. Log in again and change your password."
 msgstr "Todas as sessões foram terminadas. Inicie sessão novamente e altere a sua palavra-passe."
 
+#: lib/asthetix_web/live/user_live/registration.ex:16
+#, elixir-autogen, elixir-format
 msgid "Already registered?"
 msgstr "Já tem conta?"
 
+#: lib/asthetix_web/live/user_live/registration.ex:71
+#, elixir-autogen, elixir-format
 msgid "An email was sent to %{email}, please access it to confirm your account."
 msgstr "Enviámos um email para %{email}. Abra-o para confirmar a sua conta."
 
+#: lib/asthetix_web/components/layouts.ex:96
+#: lib/asthetix_web/components/layouts.ex:111
+#, elixir-autogen, elixir-format
 msgid "Attempting to reconnect"
 msgstr "A tentar restabelecer a ligação"
 
+#: lib/asthetix_web/live/user_live/settings.ex:29
+#, elixir-autogen, elixir-format
 msgid "Change Email"
 msgstr "Alterar email"
 
+#: lib/asthetix_web/live/user_live/settings.ex:28
+#, elixir-autogen, elixir-format
 msgid "Changing..."
 msgstr "A alterar..."
 
+#: lib/asthetix_web/live/user_live/confirmation.ex:37
+#, elixir-autogen, elixir-format
 msgid "Confirm and log in only this time"
 msgstr "Confirmar e entrar só desta vez"
 
+#: lib/asthetix_web/live/user_live/confirmation.ex:31
+#, elixir-autogen, elixir-format
 msgid "Confirm and stay logged in"
 msgstr "Confirmar e manter sessão iniciada"
 
+#: lib/asthetix_web/live/user_live/settings.ex:62
+#, elixir-autogen, elixir-format
 msgid "Confirm new password"
 msgstr "Confirmar nova palavra-passe"
 
+#: lib/asthetix/accounts/user_notifier.ex:83
+#, elixir-autogen, elixir-format
 msgid "Confirmation instructions"
 msgstr "Instruções de confirmação"
 
+#: lib/asthetix_web/live/user_live/confirmation.ex:28
+#: lib/asthetix_web/live/user_live/confirmation.ex:34
+#, elixir-autogen, elixir-format
 msgid "Confirming..."
 msgstr "A confirmar..."
 
+#: lib/asthetix_web/live/user_live/registration.ex:37
+#, elixir-autogen, elixir-format
 msgid "Create an account"
 msgstr "Criar conta"
 
+#: lib/asthetix_web/live/user_live/registration.ex:36
+#, elixir-autogen, elixir-format
 msgid "Creating account..."
 msgstr "A criar conta..."
 
+#: lib/asthetix_web/live/user_live/login.ex:18
+#, elixir-autogen, elixir-format
 msgid "Don't have an account?"
 msgstr "Ainda não tem conta?"
 
+#: lib/asthetix_web/live/user_live/login.ex:50
+#: lib/asthetix_web/live/user_live/login.ex:75
+#: lib/asthetix_web/live/user_live/registration.ex:29
+#: lib/asthetix_web/live/user_live/settings.ex:23
+#, elixir-autogen, elixir-format
 msgid "Email"
 msgstr "Email"
 
+#: lib/asthetix_web/live/user_live/settings.ex:82
+#, elixir-autogen, elixir-format
 msgid "Email change link is invalid or it has expired."
 msgstr "A ligação para alterar o email é inválida ou expirou."
 
+#: lib/asthetix_web/live/user_live/settings.ex:79
+#, elixir-autogen, elixir-format
 msgid "Email changed successfully."
 msgstr "Email alterado com sucesso."
 
+#: lib/asthetix_web/controllers/user_end_sessions_html/show.html.heex:19
+#, elixir-autogen, elixir-format
 msgid "End all sessions"
 msgstr "Terminar todas as sessões"
 
+#: lib/asthetix_web/controllers/user_end_sessions_html/show.html.heex:4
+#, elixir-autogen, elixir-format
 msgid "End all sessions?"
 msgstr "Terminar todas as sessões?"
 
-msgid "Error!"
-msgstr "Erro!"
-
-msgid ""
-"Hi %{email},\n"
-"\n"
-"There were too many failed password sign-in attempts on your account, so password sign-in is paused for 15 minutes.\n"
-"\n"
-"If this was you, wait a few minutes or sign in with an email link instead.\n"
-"If it wasn't, someone may be trying to guess your password. Consider changing it."
+#: lib/asthetix/accounts/user_notifier.ex:36
+#, elixir-autogen, elixir-format
+msgid "Hi %{email},\n\nThere were too many failed password sign-in attempts on your account, so password sign-in is paused for 15 minutes.\n\nIf this was you, wait a few minutes or sign in with an email link instead.\nIf it wasn't, someone may be trying to guess your password. Consider changing it."
 msgstr ""
 "Olá %{email},\n"
 "\n"
@@ -90,14 +134,9 @@ msgstr ""
 "Se foi você, aguarde alguns minutos ou entre com uma ligação enviada por email.\n"
 "Se não foi, alguém pode estar a tentar adivinhar a sua palavra-passe. Considere alterá-la."
 
-msgid ""
-"Hi %{email},\n"
-"\n"
-"You can change your email by visiting the URL below:\n"
-"\n"
-"%{url}\n"
-"\n"
-"If you didn't request this change, please ignore this."
+#: lib/asthetix/accounts/user_notifier.ex:50
+#, elixir-autogen, elixir-format
+msgid "Hi %{email},\n\nYou can change your email by visiting the URL below:\n\n%{url}\n\nIf you didn't request this change, please ignore this."
 msgstr ""
 "Olá %{email},\n"
 "\n"
@@ -107,14 +146,9 @@ msgstr ""
 "\n"
 "Se não pediu esta alteração, ignore este email."
 
-msgid ""
-"Hi %{email},\n"
-"\n"
-"You can confirm your account by visiting the URL below:\n"
-"\n"
-"%{url}\n"
-"\n"
-"If you didn't create an account with us, please ignore this."
+#: lib/asthetix/accounts/user_notifier.ex:84
+#, elixir-autogen, elixir-format
+msgid "Hi %{email},\n\nYou can confirm your account by visiting the URL below:\n\n%{url}\n\nIf you didn't create an account with us, please ignore this."
 msgstr ""
 "Olá %{email},\n"
 "\n"
@@ -124,14 +158,9 @@ msgstr ""
 "\n"
 "Se não criou uma conta connosco, ignore este email."
 
-msgid ""
-"Hi %{email},\n"
-"\n"
-"You can log into your account by visiting the URL below:\n"
-"\n"
-"%{url}\n"
-"\n"
-"If you didn't request this email, please ignore this."
+#: lib/asthetix/accounts/user_notifier.ex:72
+#, elixir-autogen, elixir-format
+msgid "Hi %{email},\n\nYou can log into your account by visiting the URL below:\n\n%{url}\n\nIf you didn't request this email, please ignore this."
 msgstr ""
 "Olá %{email},\n"
 "\n"
@@ -141,19 +170,9 @@ msgstr ""
 "\n"
 "Se não pediu este email, ignore-o."
 
-msgid ""
-"Hi %{email},\n"
-"\n"
-"Your Asthetix account was just signed in to from a device we haven't seen before.\n"
-"\n"
-"When: %{at}\n"
-"Device: %{device}\n"
-"\n"
-"If this was you, you can ignore this email.\n"
-"\n"
-"If it wasn't, end all sessions now and then change your password:\n"
-"\n"
-"%{url}"
+#: lib/asthetix/accounts/user_notifier.ex:21
+#, elixir-autogen, elixir-format
+msgid "Hi %{email},\n\nYour Asthetix account was just signed in to from a device we haven't seen before.\n\nWhen: %{at}\nDevice: %{device}\n\nIf this was you, you can ignore this email.\n\nIf it wasn't, end all sessions now and then change your password:\n\n%{url}"
 msgstr ""
 "Olá %{email},\n"
 "\n"
@@ -168,155 +187,259 @@ msgstr ""
 "\n"
 "%{url}"
 
+#: lib/asthetix_web/live/user_live/login.ex:123
+#, elixir-autogen, elixir-format
 msgid "If your email is in our system, you will receive instructions for logging in shortly."
 msgstr "Se o seu email estiver registado, vai receber em breve instruções para iniciar sessão."
 
+#: lib/asthetix_web/controllers/user_session_controller.ex:77
+#, elixir-autogen, elixir-format
 msgid "Invalid email or password"
 msgstr "Email ou palavra-passe inválidos"
 
+#: lib/asthetix_web/live/user_live/confirmation.ex:62
+#, elixir-autogen, elixir-format
 msgid "Keep me logged in on this device"
 msgstr "Manter sessão iniciada neste dispositivo"
 
+#: lib/asthetix_web/components/layouts.ex:47
+#, elixir-autogen, elixir-format
 msgid "Language"
 msgstr "Idioma"
 
+#: lib/asthetix_web/components/layouts/root.html.heex:57
+#: lib/asthetix_web/controllers/page_html/home.html.heex:11
+#: lib/asthetix_web/live/user_live/confirmation.ex:53
+#: lib/asthetix_web/live/user_live/login.ex:13
+#: lib/asthetix_web/live/user_live/registration.ex:18
+#, elixir-autogen, elixir-format
 msgid "Log in"
 msgstr "Iniciar sessão"
 
+#: lib/asthetix_web/live/user_live/login.ex:88
+#, elixir-autogen, elixir-format
 msgid "Log in and stay logged in"
 msgstr "Entrar e manter sessão iniciada"
 
+#: lib/asthetix/accounts/user_notifier.ex:71
+#, elixir-autogen, elixir-format
 msgid "Log in instructions"
 msgstr "Instruções para iniciar sessão"
 
+#: lib/asthetix_web/live/user_live/login.ex:91
+#, elixir-autogen, elixir-format
 msgid "Log in only this time"
 msgstr "Entrar só desta vez"
 
+#: lib/asthetix_web/live/user_live/login.ex:57
+#, elixir-autogen, elixir-format
 msgid "Log in with email"
 msgstr "Entrar com email"
 
+#: lib/asthetix_web/live/user_live/confirmation.ex:68
+#, elixir-autogen, elixir-format
 msgid "Log me in only this time"
 msgstr "Entrar só desta vez"
 
+#: lib/asthetix_web/components/layouts/root.html.heex:50
+#, elixir-autogen, elixir-format
 msgid "Log out"
 msgstr "Terminar sessão"
 
+#: lib/asthetix_web/controllers/user_session_controller.ex:98
+#, elixir-autogen, elixir-format
 msgid "Logged out successfully."
 msgstr "Sessão terminada com sucesso."
 
+#: lib/asthetix_web/live/user_live/confirmation.ex:52
+#: lib/asthetix_web/live/user_live/confirmation.ex:59
+#: lib/asthetix_web/live/user_live/confirmation.ex:65
+#, elixir-autogen, elixir-format
 msgid "Logging in..."
 msgstr "A entrar..."
 
+#: lib/asthetix_web/live/user_live/confirmation.ex:91
+#, elixir-autogen, elixir-format
 msgid "Magic link is invalid or it has expired."
 msgstr "A ligação de acesso é inválida ou expirou."
 
+#: lib/asthetix_web/live/user_live/settings.ex:15
+#, elixir-autogen, elixir-format
 msgid "Manage your account email address and password settings"
 msgstr "Gira o email e a palavra-passe da sua conta"
 
+#: lib/asthetix_web/live/user_live/settings.ex:54
+#, elixir-autogen, elixir-format
 msgid "New password"
 msgstr "Nova palavra-passe"
 
+#: lib/asthetix/accounts/user_notifier.ex:20
+#, elixir-autogen, elixir-format
 msgid "New sign-in to your Asthetix account"
 msgstr "Novo início de sessão na sua conta Asthetix"
 
+#: lib/asthetix_web/live/user_live/login.ex:83
+#, elixir-autogen, elixir-format
 msgid "Password"
 msgstr "Palavra-passe"
 
+#: lib/asthetix_web/controllers/user_session_controller.ex:93
+#, elixir-autogen, elixir-format
 msgid "Password updated successfully!"
 msgstr "Palavra-passe atualizada com sucesso!"
 
+#: lib/asthetix_web/components/layouts/root.html.heex:54
+#, elixir-autogen, elixir-format
 msgid "Register"
 msgstr "Registar"
 
+#: lib/asthetix_web/live/user_live/registration.ex:14
+#, elixir-autogen, elixir-format
 msgid "Register for an account"
 msgstr "Criar uma conta"
 
+#: lib/asthetix_web/live/user_live/settings.ex:67
+#, elixir-autogen, elixir-format
 msgid "Save Password"
 msgstr "Guardar palavra-passe"
 
+#: lib/asthetix_web/live/user_live/settings.ex:66
+#, elixir-autogen, elixir-format
 msgid "Saving..."
 msgstr "A guardar..."
 
+#: lib/asthetix_web/components/layouts/root.html.heex:47
+#, elixir-autogen, elixir-format
 msgid "Settings"
 msgstr "Definições"
 
+#: lib/asthetix_web/live/user_live/login.ex:22
+#, elixir-autogen, elixir-format
 msgid "Sign up"
 msgstr "Registe-se"
 
+#: lib/asthetix_web/components/layouts.ex:103
+#, elixir-autogen, elixir-format
 msgid "Something went wrong!"
 msgstr "Ocorreu um erro!"
 
-msgid "Success!"
-msgstr "Sucesso!"
-
+#: lib/asthetix_web/controllers/user_session_controller.ex:30
+#, elixir-autogen, elixir-format
 msgid "The link is invalid or it has expired."
 msgstr "A ligação é inválida ou expirou."
 
+#: lib/asthetix_web/controllers/user_end_sessions_controller.ex:50
+#, elixir-autogen, elixir-format
 msgid "This link is invalid or has expired."
 msgstr "Esta ligação é inválida ou expirou."
 
+#: lib/asthetix_web/controllers/user_end_sessions_html/show.html.heex:6
+#, elixir-autogen, elixir-format
 msgid "This signs your account out on every device, including this one. You'll need to log in again. Then change your password."
 msgstr "Isto termina a sessão da sua conta em todos os dispositivos, incluindo este. Terá de iniciar sessão novamente e depois alterar a palavra-passe."
 
+#: lib/asthetix_web/live/user_live/confirmation.ex:74
+#, elixir-autogen, elixir-format
 msgid "Tip: If you prefer passwords, you can enable them in the user settings."
 msgstr "Dica: se preferir usar palavra-passe, pode ativá-la nas definições da conta."
 
+#: lib/asthetix_web/live/user_live/login.ex:33
+#, elixir-autogen, elixir-format
 msgid "To see sent emails, visit"
 msgstr "Para ver os emails enviados, visite"
 
+#: lib/asthetix/accounts/user_notifier.ex:35
+#, elixir-autogen, elixir-format
 msgid "Too many sign-in attempts on your Asthetix account"
 msgstr "Demasiadas tentativas de início de sessão na sua conta Asthetix"
 
+#: lib/asthetix_web/controllers/user_session_controller.ex:55
+#, elixir-autogen, elixir-format
 msgid "Too many sign-in attempts. Try again in 15 minutes, or sign in with an email link."
 msgstr "Demasiadas tentativas de início de sessão. Tente novamente dentro de 15 minutos ou entre com uma ligação enviada por email."
 
+#: lib/asthetix/accounts/user_notifier.ex:49
+#, elixir-autogen, elixir-format
 msgid "Update email instructions"
 msgstr "Instruções para alterar o email"
 
+#: lib/asthetix_web/controllers/user_session_controller.ex:11
+#, elixir-autogen, elixir-format
 msgid "User confirmed successfully."
 msgstr "Conta confirmada com sucesso."
 
+#: lib/asthetix_web/components/layouts.ex:88
+#, elixir-autogen, elixir-format
 msgid "We can't find the internet"
 msgstr "Sem ligação à internet"
 
+#: lib/asthetix_web/live/user_live/confirmation.ex:12
+#, elixir-autogen, elixir-format
 msgid "Welcome %{email}"
 msgstr "Bem-vindo(a), %{email}"
 
+#: lib/asthetix_web/controllers/user_session_controller.ex:15
+#, elixir-autogen, elixir-format
 msgid "Welcome back!"
 msgstr "Bem-vindo(a) de volta!"
 
+#: lib/asthetix_web/live/user_live/login.ex:31
+#, elixir-autogen, elixir-format
 msgid "You are running the local mail adapter."
 msgstr "Está a usar o adaptador de email local."
 
+#: lib/asthetix_web/user_auth.ex:312
+#: lib/asthetix_web/user_auth.ex:364
+#, elixir-autogen, elixir-format
 msgid "You must log in to access this page."
 msgstr "Tem de iniciar sessão para aceder a esta página."
 
+#: lib/asthetix_web/user_auth.ex:329
+#, elixir-autogen, elixir-format
 msgid "You must re-authenticate to access this page."
 msgstr "Tem de voltar a autenticar-se para aceder a esta página."
 
+#: lib/asthetix_web/live/user_live/login.ex:16
+#, elixir-autogen, elixir-format
 msgid "You need to reauthenticate to perform sensitive actions on your account."
 msgstr "Tem de voltar a autenticar-se para realizar ações sensíveis na sua conta."
 
+#: lib/asthetix_web/controllers/page_html/home.html.heex:4
+#, elixir-autogen, elixir-format
 msgid "Your aesthetic treatments, recorded and traceable."
 msgstr "Os seus tratamentos estéticos, registados e rastreáveis."
 
+#: lib/asthetix_web/session_timeout.ex:41
+#, elixir-autogen, elixir-format
 msgid "Your session expired. Please log in again."
 msgstr "A sua sessão expirou. Inicie sessão novamente."
 
+#: lib/asthetix_web/components/core_components.ex:82
+#, elixir-autogen, elixir-format
 msgid "close"
 msgstr "fechar"
 
+#: lib/asthetix_web/live/user_live/login.ex:22
+#, elixir-autogen, elixir-format
 msgid "for an account now."
 msgstr "para criar uma conta."
 
+#: lib/asthetix_web/live/user_live/login.ex:61
+#, elixir-autogen, elixir-format
 msgid "or"
 msgstr "ou"
 
+#: lib/asthetix_web/live/user_live/login.ex:34
+#, elixir-autogen, elixir-format
 msgid "the mailbox page"
 msgstr "a página da caixa de correio"
 
+#: lib/asthetix_web/live/user_live/registration.ex:20
+#, elixir-autogen, elixir-format
 msgid "to your account now."
 msgstr "na sua conta agora."
 
+#: lib/asthetix/accounts/user_notifier.ex:25
+#, elixir-autogen, elixir-format
 msgid "unknown"
 msgstr "desconhecido"

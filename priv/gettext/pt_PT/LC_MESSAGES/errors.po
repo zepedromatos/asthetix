@@ -3,104 +3,92 @@ msgid ""
 msgstr ""
 "Language: pt_PT\n"
 
-msgid "are still associated with this entry"
-msgstr "ainda estão associados a este registo"
-
 msgid "can't be blank"
 msgstr "não pode estar vazio"
-
-msgid "did not change"
-msgstr "não foi alterado"
-
-msgid "does not match confirmation"
-msgstr "não coincide com a confirmação"
-
-msgid "does not match password"
-msgstr "não coincide com a palavra-passe"
 
 msgid "has already been taken"
 msgstr "já está a ser usado"
 
-msgid "has an invalid entry"
-msgstr "tem uma entrada inválida"
-
-msgid "has invalid format"
-msgstr "tem um formato inválido"
-
 msgid "is invalid"
 msgstr "é inválido"
-
-msgid "is reserved"
-msgstr "está reservado"
-
-msgid "is still associated with this entry"
-msgstr "ainda está associado a este registo"
-
-msgid "is too common; choose a less predictable password"
-msgstr "é demasiado comum; escolha uma palavra-passe menos previsível"
 
 msgid "must be accepted"
 msgstr "tem de ser aceite"
 
-msgid "must be equal to %{number}"
-msgstr "tem de ser igual a %{number}"
+msgid "has invalid format"
+msgstr "tem um formato inválido"
 
-msgid "must be greater than %{number}"
-msgstr "tem de ser maior que %{number}"
+msgid "has an invalid entry"
+msgstr "tem uma entrada inválida"
 
-msgid "must be greater than or equal to %{number}"
-msgstr "tem de ser maior ou igual a %{number}"
+msgid "is reserved"
+msgstr "está reservado"
 
-msgid "must be less than %{number}"
-msgstr "tem de ser menor que %{number}"
+msgid "does not match confirmation"
+msgstr "não coincide com a confirmação"
 
-msgid "must be less than or equal to %{number}"
-msgstr "tem de ser menor ou igual a %{number}"
+msgid "is still associated with this entry"
+msgstr "ainda está associado a este registo"
 
-msgid "must have the @ sign and no spaces"
-msgstr "tem de ter o símbolo @ e não ter espaços"
-
-msgid "should be %{count} byte(s)"
-msgid_plural "should be %{count} byte(s)"
-msgstr[0] "deve ter %{count} byte"
-msgstr[1] "deve ter %{count} bytes"
-
-msgid "should be %{count} character(s)"
-msgid_plural "should be %{count} character(s)"
-msgstr[0] "deve ter %{count} carácter"
-msgstr[1] "deve ter %{count} caracteres"
-
-msgid "should be at least %{count} byte(s)"
-msgid_plural "should be at least %{count} byte(s)"
-msgstr[0] "deve ter pelo menos %{count} byte"
-msgstr[1] "deve ter pelo menos %{count} bytes"
-
-msgid "should be at least %{count} character(s)"
-msgid_plural "should be at least %{count} character(s)"
-msgstr[0] "deve ter pelo menos %{count} carácter"
-msgstr[1] "deve ter pelo menos %{count} caracteres"
-
-msgid "should be at most %{count} byte(s)"
-msgid_plural "should be at most %{count} byte(s)"
-msgstr[0] "deve ter no máximo %{count} byte"
-msgstr[1] "deve ter no máximo %{count} bytes"
-
-msgid "should be at most %{count} character(s)"
-msgid_plural "should be at most %{count} character(s)"
-msgstr[0] "deve ter no máximo %{count} carácter"
-msgstr[1] "deve ter no máximo %{count} caracteres"
+msgid "are still associated with this entry"
+msgstr "ainda estão associados a este registo"
 
 msgid "should have %{count} item(s)"
 msgid_plural "should have %{count} item(s)"
 msgstr[0] "deve ter %{count} elemento"
 msgstr[1] "deve ter %{count} elementos"
 
+msgid "should be %{count} character(s)"
+msgid_plural "should be %{count} character(s)"
+msgstr[0] "deve ter %{count} carácter"
+msgstr[1] "deve ter %{count} caracteres"
+
+msgid "should be %{count} byte(s)"
+msgid_plural "should be %{count} byte(s)"
+msgstr[0] "deve ter %{count} byte"
+msgstr[1] "deve ter %{count} bytes"
+
 msgid "should have at least %{count} item(s)"
 msgid_plural "should have at least %{count} item(s)"
 msgstr[0] "deve ter pelo menos %{count} elemento"
 msgstr[1] "deve ter pelo menos %{count} elementos"
 
+msgid "should be at least %{count} character(s)"
+msgid_plural "should be at least %{count} character(s)"
+msgstr[0] "deve ter pelo menos %{count} carácter"
+msgstr[1] "deve ter pelo menos %{count} caracteres"
+
+msgid "should be at least %{count} byte(s)"
+msgid_plural "should be at least %{count} byte(s)"
+msgstr[0] "deve ter pelo menos %{count} byte"
+msgstr[1] "deve ter pelo menos %{count} bytes"
+
 msgid "should have at most %{count} item(s)"
 msgid_plural "should have at most %{count} item(s)"
 msgstr[0] "deve ter no máximo %{count} elemento"
 msgstr[1] "deve ter no máximo %{count} elementos"
+
+msgid "should be at most %{count} character(s)"
+msgid_plural "should be at most %{count} character(s)"
+msgstr[0] "deve ter no máximo %{count} carácter"
+msgstr[1] "deve ter no máximo %{count} caracteres"
+
+msgid "should be at most %{count} byte(s)"
+msgid_plural "should be at most %{count} byte(s)"
+msgstr[0] "deve ter no máximo %{count} byte"
+msgstr[1] "deve ter no máximo %{count} bytes"
+
+msgid "must be less than %{number}"
+msgstr "tem de ser menor que %{number}"
+
+msgid "must be greater than %{number}"
+msgstr "tem de ser maior que %{number}"
+
+msgid "must be less than or equal to %{number}"
+msgstr "tem de ser menor ou igual a %{number}"
+
+msgid "must be greater than or equal to %{number}"
+msgstr "tem de ser maior ou igual a %{number}"
+
+msgid "must be equal to %{number}"
+msgstr "tem de ser igual a %{number}"
