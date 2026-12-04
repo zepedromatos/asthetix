@@ -7,7 +7,8 @@
   format: "txt",
   out: "",
   threshold: "low",
-  # Config.CSP: Content-Security-Policy is added in T0.7 (docs/tasks/M0-foundations.md).
+  # Config.CSP: sobelow only recognises CSP set via put_secure_browser_headers; ours is
+  # AsthetixWeb.CSP (per-request nonce) in the :browser pipeline, covered by csp_test.exs.
   # Config.HTTPS: force_ssl behind Clever Cloud's TLS termination is configured in T0.8.
   ignore: ["Config.CSP", "Config.HTTPS"],
   ignore_files: [],

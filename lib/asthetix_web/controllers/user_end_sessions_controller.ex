@@ -34,7 +34,10 @@ defmodule AsthetixWeb.UserEndSessionsController do
         conn
         |> configure_session(renew: true)
         |> clear_session()
-        |> put_flash(:info, "All sessions were ended. Log in again and change your password.")
+        |> put_flash(
+          :info,
+          gettext("All sessions were ended. Log in again and change your password.")
+        )
         |> redirect(to: ~p"/users/log-in")
 
       {:error, :invalid_token} ->
@@ -44,7 +47,7 @@ defmodule AsthetixWeb.UserEndSessionsController do
 
   defp invalid(conn) do
     conn
-    |> put_flash(:error, "This link is invalid or has expired.")
+    |> put_flash(:error, gettext("This link is invalid or has expired."))
     |> redirect(to: ~p"/users/log-in")
   end
 end

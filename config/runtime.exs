@@ -41,6 +41,13 @@ if config_env() == :dev do
 end
 
 if config_env() == :prod do
+  config :asthetix,
+         :platform_admin_emails,
+         "PLATFORM_ADMIN_EMAILS"
+         |> System.get_env("")
+         |> String.split(",", trim: true)
+         |> Enum.map(&String.trim/1)
+
   database_url =
     System.get_env("DATABASE_URL") ||
       raise """

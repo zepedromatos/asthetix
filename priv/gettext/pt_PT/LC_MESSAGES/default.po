@@ -1,0 +1,323 @@
+## Portuguese (Portugal) translations. Keep msgids in sync with `mix gettext.extract --merge`.
+msgid ""
+msgstr ""
+"Language: pt_PT\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "A link to confirm your email change has been sent to the new address."
+msgstr "Enviámos uma ligação para o novo endereço para confirmar a alteração de email."
+
+msgid "Account Settings"
+msgstr "Definições da conta"
+
+msgid "Account settings"
+msgstr "Definições da conta"
+
+msgid "Actions"
+msgstr "Ações"
+
+msgid "All sessions were ended. Log in again and change your password."
+msgstr "Todas as sessões foram terminadas. Inicie sessão novamente e altere a sua palavra-passe."
+
+msgid "Already registered?"
+msgstr "Já tem conta?"
+
+msgid "An email was sent to %{email}, please access it to confirm your account."
+msgstr "Enviámos um email para %{email}. Abra-o para confirmar a sua conta."
+
+msgid "Attempting to reconnect"
+msgstr "A tentar restabelecer a ligação"
+
+msgid "Change Email"
+msgstr "Alterar email"
+
+msgid "Changing..."
+msgstr "A alterar..."
+
+msgid "Confirm and log in only this time"
+msgstr "Confirmar e entrar só desta vez"
+
+msgid "Confirm and stay logged in"
+msgstr "Confirmar e manter sessão iniciada"
+
+msgid "Confirm new password"
+msgstr "Confirmar nova palavra-passe"
+
+msgid "Confirmation instructions"
+msgstr "Instruções de confirmação"
+
+msgid "Confirming..."
+msgstr "A confirmar..."
+
+msgid "Create an account"
+msgstr "Criar conta"
+
+msgid "Creating account..."
+msgstr "A criar conta..."
+
+msgid "Don't have an account?"
+msgstr "Ainda não tem conta?"
+
+msgid "Email"
+msgstr "Email"
+
+msgid "Email change link is invalid or it has expired."
+msgstr "A ligação para alterar o email é inválida ou expirou."
+
+msgid "Email changed successfully."
+msgstr "Email alterado com sucesso."
+
+msgid "End all sessions"
+msgstr "Terminar todas as sessões"
+
+msgid "End all sessions?"
+msgstr "Terminar todas as sessões?"
+
+msgid "Error!"
+msgstr "Erro!"
+
+msgid ""
+"Hi %{email},\n"
+"\n"
+"There were too many failed password sign-in attempts on your account, so password sign-in is paused for 15 minutes.\n"
+"\n"
+"If this was you, wait a few minutes or sign in with an email link instead.\n"
+"If it wasn't, someone may be trying to guess your password. Consider changing it."
+msgstr ""
+"Olá %{email},\n"
+"\n"
+"Houve demasiadas tentativas falhadas de início de sessão com palavra-passe na sua conta, por isso o início de sessão com palavra-passe está suspenso durante 15 minutos.\n"
+"\n"
+"Se foi você, aguarde alguns minutos ou entre com uma ligação enviada por email.\n"
+"Se não foi, alguém pode estar a tentar adivinhar a sua palavra-passe. Considere alterá-la."
+
+msgid ""
+"Hi %{email},\n"
+"\n"
+"You can change your email by visiting the URL below:\n"
+"\n"
+"%{url}\n"
+"\n"
+"If you didn't request this change, please ignore this."
+msgstr ""
+"Olá %{email},\n"
+"\n"
+"Pode alterar o seu email através da ligação abaixo:\n"
+"\n"
+"%{url}\n"
+"\n"
+"Se não pediu esta alteração, ignore este email."
+
+msgid ""
+"Hi %{email},\n"
+"\n"
+"You can confirm your account by visiting the URL below:\n"
+"\n"
+"%{url}\n"
+"\n"
+"If you didn't create an account with us, please ignore this."
+msgstr ""
+"Olá %{email},\n"
+"\n"
+"Pode confirmar a sua conta através da ligação abaixo:\n"
+"\n"
+"%{url}\n"
+"\n"
+"Se não criou uma conta connosco, ignore este email."
+
+msgid ""
+"Hi %{email},\n"
+"\n"
+"You can log into your account by visiting the URL below:\n"
+"\n"
+"%{url}\n"
+"\n"
+"If you didn't request this email, please ignore this."
+msgstr ""
+"Olá %{email},\n"
+"\n"
+"Pode iniciar sessão na sua conta através da ligação abaixo:\n"
+"\n"
+"%{url}\n"
+"\n"
+"Se não pediu este email, ignore-o."
+
+msgid ""
+"Hi %{email},\n"
+"\n"
+"Your Asthetix account was just signed in to from a device we haven't seen before.\n"
+"\n"
+"When: %{at}\n"
+"Device: %{device}\n"
+"\n"
+"If this was you, you can ignore this email.\n"
+"\n"
+"If it wasn't, end all sessions now and then change your password:\n"
+"\n"
+"%{url}"
+msgstr ""
+"Olá %{email},\n"
+"\n"
+"Acabou de ser iniciada uma sessão na sua conta Asthetix a partir de um dispositivo que não conhecíamos.\n"
+"\n"
+"Quando: %{at}\n"
+"Dispositivo: %{device}\n"
+"\n"
+"Se foi você, pode ignorar este email.\n"
+"\n"
+"Se não foi, termine já todas as sessões e depois altere a sua palavra-passe:\n"
+"\n"
+"%{url}"
+
+msgid "If your email is in our system, you will receive instructions for logging in shortly."
+msgstr "Se o seu email estiver registado, vai receber em breve instruções para iniciar sessão."
+
+msgid "Invalid email or password"
+msgstr "Email ou palavra-passe inválidos"
+
+msgid "Keep me logged in on this device"
+msgstr "Manter sessão iniciada neste dispositivo"
+
+msgid "Language"
+msgstr "Idioma"
+
+msgid "Log in"
+msgstr "Iniciar sessão"
+
+msgid "Log in and stay logged in"
+msgstr "Entrar e manter sessão iniciada"
+
+msgid "Log in instructions"
+msgstr "Instruções para iniciar sessão"
+
+msgid "Log in only this time"
+msgstr "Entrar só desta vez"
+
+msgid "Log in with email"
+msgstr "Entrar com email"
+
+msgid "Log me in only this time"
+msgstr "Entrar só desta vez"
+
+msgid "Log out"
+msgstr "Terminar sessão"
+
+msgid "Logged out successfully."
+msgstr "Sessão terminada com sucesso."
+
+msgid "Logging in..."
+msgstr "A entrar..."
+
+msgid "Magic link is invalid or it has expired."
+msgstr "A ligação de acesso é inválida ou expirou."
+
+msgid "Manage your account email address and password settings"
+msgstr "Gira o email e a palavra-passe da sua conta"
+
+msgid "New password"
+msgstr "Nova palavra-passe"
+
+msgid "New sign-in to your Asthetix account"
+msgstr "Novo início de sessão na sua conta Asthetix"
+
+msgid "Password"
+msgstr "Palavra-passe"
+
+msgid "Password updated successfully!"
+msgstr "Palavra-passe atualizada com sucesso!"
+
+msgid "Register"
+msgstr "Registar"
+
+msgid "Register for an account"
+msgstr "Criar uma conta"
+
+msgid "Save Password"
+msgstr "Guardar palavra-passe"
+
+msgid "Saving..."
+msgstr "A guardar..."
+
+msgid "Settings"
+msgstr "Definições"
+
+msgid "Sign up"
+msgstr "Registe-se"
+
+msgid "Something went wrong!"
+msgstr "Ocorreu um erro!"
+
+msgid "Success!"
+msgstr "Sucesso!"
+
+msgid "The link is invalid or it has expired."
+msgstr "A ligação é inválida ou expirou."
+
+msgid "This link is invalid or has expired."
+msgstr "Esta ligação é inválida ou expirou."
+
+msgid "This signs your account out on every device, including this one. You'll need to log in again. Then change your password."
+msgstr "Isto termina a sessão da sua conta em todos os dispositivos, incluindo este. Terá de iniciar sessão novamente e depois alterar a palavra-passe."
+
+msgid "Tip: If you prefer passwords, you can enable them in the user settings."
+msgstr "Dica: se preferir usar palavra-passe, pode ativá-la nas definições da conta."
+
+msgid "To see sent emails, visit"
+msgstr "Para ver os emails enviados, visite"
+
+msgid "Too many sign-in attempts on your Asthetix account"
+msgstr "Demasiadas tentativas de início de sessão na sua conta Asthetix"
+
+msgid "Too many sign-in attempts. Try again in 15 minutes, or sign in with an email link."
+msgstr "Demasiadas tentativas de início de sessão. Tente novamente dentro de 15 minutos ou entre com uma ligação enviada por email."
+
+msgid "Update email instructions"
+msgstr "Instruções para alterar o email"
+
+msgid "User confirmed successfully."
+msgstr "Conta confirmada com sucesso."
+
+msgid "We can't find the internet"
+msgstr "Sem ligação à internet"
+
+msgid "Welcome %{email}"
+msgstr "Bem-vindo(a), %{email}"
+
+msgid "Welcome back!"
+msgstr "Bem-vindo(a) de volta!"
+
+msgid "You are running the local mail adapter."
+msgstr "Está a usar o adaptador de email local."
+
+msgid "You must log in to access this page."
+msgstr "Tem de iniciar sessão para aceder a esta página."
+
+msgid "You must re-authenticate to access this page."
+msgstr "Tem de voltar a autenticar-se para aceder a esta página."
+
+msgid "You need to reauthenticate to perform sensitive actions on your account."
+msgstr "Tem de voltar a autenticar-se para realizar ações sensíveis na sua conta."
+
+msgid "Your aesthetic treatments, recorded and traceable."
+msgstr "Os seus tratamentos estéticos, registados e rastreáveis."
+
+msgid "Your session expired. Please log in again."
+msgstr "A sua sessão expirou. Inicie sessão novamente."
+
+msgid "close"
+msgstr "fechar"
+
+msgid "for an account now."
+msgstr "para criar uma conta."
+
+msgid "or"
+msgstr "ou"
+
+msgid "the mailbox page"
+msgstr "a página da caixa de correio"
+
+msgid "to your account now."
+msgstr "na sua conta agora."
+
+msgid "unknown"
+msgstr "desconhecido"

@@ -5,6 +5,7 @@ defmodule AsthetixWeb.UserAuth do
   """
 
   use AsthetixWeb, :verified_routes
+  use Gettext, backend: AsthetixWeb.Gettext
 
   import Plug.Conn
   import Phoenix.Controller
@@ -225,10 +226,12 @@ defmodule AsthetixWeb.UserAuth do
   #
   defp renew_session(conn, _user) do
     delete_csrf_token()
+    locale = get_session(conn, :locale)
 
     conn
     |> configure_session(renew: true)
     |> clear_session()
+    |> then(&if(locale, do: put_session(&1, :locale, locale), else: &1))
   end
 
   defp maybe_write_remember_me_cookie(conn, token, %{"remember_me" => "true"}, _),
@@ -306,7 +309,7 @@ defmodule AsthetixWeb.UserAuth do
     else
       socket =
         socket
-        |> Phoenix.LiveView.put_flash(:error, "You must log in to access this page.")
+        |> Phoenix.LiveView.put_flash(:error, gettext("You must log in to access this page."))
         |> Phoenix.LiveView.redirect(to: ~p"/users/log-in")
 
       {:halt, socket}
@@ -321,7 +324,7 @@ defmodule AsthetixWeb.UserAuth do
     else
       socket =
         socket
-        |> Phoenix.LiveView.put_flash(:error, "You must re-authenticate to access this page.")
+        |> Phoenix.LiveView.put_flash(:error, gettext("You must re-authenticate to access this page."))
         |> Phoenix.LiveView.redirect(to: ~p"/users/log-in")
 
       {:halt, socket}
@@ -355,7 +358,7 @@ defmodule AsthetixWeb.UserAuth do
       conn
     else
       conn
-      |> put_flash(:error, "You must log in to access this page.")
+      |> put_flash(:error, gettext("You must log in to access this page."))
       |> maybe_store_return_to()
       |> redirect(to: ~p"/users/log-in")
       |> halt()
