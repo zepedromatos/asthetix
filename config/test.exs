@@ -49,3 +49,7 @@ config :asthetix, :session_timeout, idle_minutes: nil, absolute_hours: nil
 
 # No progressive delay on failed logins in tests.
 config :asthetix, :login_failure_delay_ms, 0
+
+# All test requests come from 127.0.0.1; don't let the per-IP login limit
+# interfere across the (async) suite. Per-email limits still apply.
+config :asthetix, :ip_logins_per_minute, 1_000_000

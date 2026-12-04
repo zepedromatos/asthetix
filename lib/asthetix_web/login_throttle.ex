@@ -17,7 +17,6 @@ defmodule AsthetixWeb.LoginThrottle do
   @window :timer.minutes(15)
   @delay_after 5
   @lock_after 10
-  @ip_logins_per_minute 30
   @magic_links_per_window 5
 
   @doc "Whether a password login attempt may proceed."
@@ -29,7 +28,7 @@ defmodule AsthetixWeb.LoginThrottle do
 
       match?(
         {:deny, _},
-        RateLimit.hit("login:ip:" <> ip_hash, :timer.minutes(1), @ip_logins_per_minute)
+        RateLimit.hit("login:ip:" <> ip_hash, :timer.minutes(1), ip_logins_per_minute())
       ) ->
         {:error, :rate_limited}
 
@@ -74,6 +73,9 @@ defmodule AsthetixWeb.LoginThrottle do
   end
 
   defp delay(_count), do: :ok
+
+  # Configurable because every test request shares 127.0.0.1.
+  defp ip_logins_per_minute, do: Application.get_env(:asthetix, :ip_logins_per_minute, 30)
 
   defp fail_key(email), do: "login:fail:" <> normalize(email)
   defp normalize(email), do: email |> String.trim() |> String.downcase()

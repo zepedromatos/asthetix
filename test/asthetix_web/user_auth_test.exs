@@ -1,10 +1,10 @@
 defmodule AsthetixWeb.UserAuthTest do
   use AsthetixWeb.ConnCase, async: true
 
-  alias Phoenix.LiveView
   alias Asthetix.Accounts
   alias Asthetix.Scope
   alias AsthetixWeb.UserAuth
+  alias Phoenix.LiveView
 
   import Asthetix.AccountsFixtures
 

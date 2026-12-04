@@ -1,8 +1,15 @@
 defmodule Asthetix.Accounts.User do
+  @moduledoc """
+  A login identity (spec 02 §2). Roles and tenant access come from memberships
+  (M1), not from this record.
+  """
+
   use Asthetix.Schema
 
   @type t :: %__MODULE__{}
   import Ecto.Changeset
+
+  alias Asthetix.Accounts.PasswordPolicy
 
   schema "users" do
     field :email, :string
@@ -84,7 +91,7 @@ defmodule Asthetix.Accounts.User do
   # (no network lookups). See priv/security/README.md.
   defp validate_not_common(changeset) do
     validate_change(changeset, :password, fn :password, password ->
-      if Asthetix.Accounts.PasswordPolicy.common?(password),
+      if PasswordPolicy.common?(password),
         do: [password: "is too common; choose a less predictable password"],
         else: []
     end)

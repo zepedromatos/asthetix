@@ -1,4 +1,9 @@
 defmodule Asthetix.Accounts.UserToken do
+  @moduledoc """
+  Session and email tokens (phx.gen.auth). Email tokens are stored hashed.
+  Contexts: "session", "login", "change:<email>", "end_sessions".
+  """
+
   use Asthetix.Schema
 
   @type t :: %__MODULE__{}

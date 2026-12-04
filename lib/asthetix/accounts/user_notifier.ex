@@ -1,8 +1,13 @@
 defmodule Asthetix.Accounts.UserNotifier do
+  @moduledoc """
+  Account emails (login links, email change, new-device alerts, lockout notices).
+  Emails never contain health data or clinic names (spec 06 §1).
+  """
+
   import Swoosh.Email
 
-  alias Asthetix.Mailer
   alias Asthetix.Accounts.User
+  alias Asthetix.Mailer
 
   # Delivers the email using the application mailer.
   @doc """

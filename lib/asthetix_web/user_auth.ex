@@ -1,4 +1,9 @@
 defmodule AsthetixWeb.UserAuth do
+  @moduledoc """
+  Session handling for the web layer (phx.gen.auth), plus Asthetix additions
+  (spec 03 §1): login auditing, new-device alerts and session expiry.
+  """
+
   use AsthetixWeb, :verified_routes
 
   import Plug.Conn
