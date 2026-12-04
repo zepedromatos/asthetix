@@ -371,7 +371,8 @@ defmodule Asthetix.Accounts do
   Ends every session of the token's user and consumes the token.
   Returns the deleted session tokens so their LiveViews can be disconnected.
   """
-  @spec end_all_sessions(String.t()) :: {:ok, {User.t(), [UserToken.t()]}} | {:error, :invalid_token}
+  @spec end_all_sessions(String.t()) ::
+          {:ok, {User.t(), [UserToken.t()]}} | {:error, :invalid_token}
   def end_all_sessions(token) do
     case get_user_by_end_sessions_token(token) do
       nil ->
@@ -379,7 +380,10 @@ defmodule Asthetix.Accounts do
 
       user ->
         Repo.transact(fn ->
-          sessions = Repo.all(from(t in UserToken, where: t.user_id == ^user.id and t.context == "session"))
+          sessions =
+            Repo.all(
+              from(t in UserToken, where: t.user_id == ^user.id and t.context == "session")
+            )
 
           Repo.delete_all(
             from(t in UserToken,

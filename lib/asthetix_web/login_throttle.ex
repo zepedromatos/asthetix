@@ -62,11 +62,19 @@ defmodule AsthetixWeb.LoginThrottle do
   @doc "Whether another magic-link email may be sent to `email` in this window."
   @spec allow_magic_link?(String.t()) :: boolean()
   def allow_magic_link?(email) do
-    match?({:allow, _}, RateLimit.hit("magic:" <> normalize(email), @window, @magic_links_per_window))
+    match?(
+      {:allow, _},
+      RateLimit.hit("magic:" <> normalize(email), @window, @magic_links_per_window)
+    )
   end
 
   defp delay(count) when count > @delay_after do
-    ms = min((count - @delay_after) * Application.get_env(:asthetix, :login_failure_delay_ms, 250), 2_000)
+    ms =
+      min(
+        (count - @delay_after) * Application.get_env(:asthetix, :login_failure_delay_ms, 250),
+        2_000
+      )
+
     if ms > 0, do: Process.sleep(ms)
     :ok
   end

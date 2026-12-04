@@ -26,13 +26,17 @@ defmodule AsthetixWeb.AuthHardeningTest do
 
   describe "password policy" do
     test "rejects passwords from the common-password list" do
-      changeset = User.password_changeset(%User{}, %{password: "000000000000"}, hash_password: false)
+      changeset =
+        User.password_changeset(%User{}, %{password: "000000000000"}, hash_password: false)
+
       assert "is too common; choose a less predictable password" in errors_on(changeset).password
     end
 
     test "accepts an uncommon password" do
       changeset =
-        User.password_changeset(%User{}, %{password: "lisbon tram 28 at dawn"}, hash_password: false)
+        User.password_changeset(%User{}, %{password: "lisbon tram 28 at dawn"},
+          hash_password: false
+        )
 
       assert changeset.valid?
     end
@@ -90,7 +94,11 @@ defmodule AsthetixWeb.AuthHardeningTest do
 
       token =
         extract_user_token(fn url ->
-          Accounts.deliver_new_device_alert(user, %{at: DateTime.utc_now(), user_agent: "test"}, url)
+          Accounts.deliver_new_device_alert(
+            user,
+            %{at: DateTime.utc_now(), user_agent: "test"},
+            url
+          )
         end)
 
       %{user: user, token: token}
@@ -161,7 +169,10 @@ defmodule AsthetixWeb.AuthHardeningTest do
       build_conn()
       |> init_test_session(%{last_active_at: last_active_at})
       |> fetch_flash()
-      |> assign(:current_scope, Asthetix.Scope.for_user(%{user | authenticated_at: authenticated_at}))
+      |> assign(
+        :current_scope,
+        Asthetix.Scope.for_user(%{user | authenticated_at: authenticated_at})
+      )
     end
 
     test "an active session is kept and its activity time refreshed", %{user: user} do
