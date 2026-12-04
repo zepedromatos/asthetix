@@ -124,6 +124,7 @@ defmodule Asthetix.MixProject do
         "compile --warnings-as-errors",
         "deps.unlock --unused",
         "format",
+        "gettext.extract --check-up-to-date",
         "credo --strict",
         "sobelow --config",
         "deps.audit",
