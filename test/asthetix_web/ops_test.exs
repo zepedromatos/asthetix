@@ -16,14 +16,21 @@ defmodule AsthetixWeb.OpsTest do
     end
 
     test "requires basic auth when configured", %{conn: conn} do
-      Application.put_env(:asthetix, :staging_mailbox, username: "staging", password: "p" <> String.duplicate("x", 20))
+      Application.put_env(:asthetix, :staging_mailbox,
+        username: "staging",
+        password: "p" <> String.duplicate("x", 20)
+      )
+
       on_exit(fn -> Application.delete_env(:asthetix, :staging_mailbox) end)
 
       assert conn |> get("/staging/mailbox") |> response(401)
 
       authed =
         build_conn()
-        |> put_req_header("authorization", Plug.BasicAuth.encode_basic_auth("staging", "p" <> String.duplicate("x", 20)))
+        |> put_req_header(
+          "authorization",
+          Plug.BasicAuth.encode_basic_auth("staging", "p" <> String.duplicate("x", 20))
+        )
         |> get("/staging/mailbox")
 
       refute authed.status in [401, 404]
