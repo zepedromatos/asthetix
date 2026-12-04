@@ -1,0 +1,15 @@
+[
+  verbose: false,
+  private: false,
+  skip: false,
+  router: "",
+  exit: "low",
+  format: "txt",
+  out: "",
+  threshold: "low",
+  # Config.CSP: Content-Security-Policy is added in T0.7 (docs/tasks/M0-foundations.md).
+  # Config.HTTPS: force_ssl behind Clever Cloud's TLS termination is configured in T0.8.
+  ignore: ["Config.CSP", "Config.HTTPS"],
+  ignore_files: [],
+  version: false
+]

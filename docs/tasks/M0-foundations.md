@@ -1,6 +1,6 @@
 # M0 — Foundations: task breakdown
 
-Milestone definition: spec 07 §2 (M0). One task = one PR, in this order. Each PR references the spec sections it implements, and must pass `mix precommit` and CI.
+Milestone definition: spec 07 §2 (M0). One task = one PR, in this order. **Exception:** T0.1 and T0.2 ship together, because CI is the build machine when working from an environment without hex.pm access (the `codegen` workflow runs generators on a runner). Each PR references the spec sections it implements, and must pass `mix precommit` and CI.
 
 **M0 is done when:** a user can register and log in on staging; a sign-in from a new device sends an alert email; the RLS fail-closed test passes; an `UPDATE` on an insert-only table raises in a test.
 
@@ -11,7 +11,7 @@ Spec: 01 §1–2, §4.
 - `mix phx.new asthetix --binary-id` with Phoenix 1.8 and the latest stable Elixir/OTP. Pin them in `.tool-versions`.
 - `Asthetix.Schema` macro: UUIDv7 primary keys (`uniq`), `@foreign_key_type :binary_id`, `timestamps(type: :utc_datetime_usec)`. Every schema uses it.
 - Migration defaults: `config :asthetix, Asthetix.Repo, migration_primary_key: [type: :binary_id], migration_timestamps: [type: :utc_datetime_usec]`.
-- Deps (add now, use later): `uniq`, `oban`, `flop`, `flop_phoenix`, `cloak_ecto`, `hammer`, `error_tracker`, `ex_cldr`, `phoenix_test`, `stream_data`, `ex_machina`, `credo`, `dialyxir`, `sobelow`, `mix_audit`.
+- Deps that need no config: `uniq`, `flop`, `flop_phoenix`, `cloak_ecto`, `hammer`, `phoenix_test`, `stream_data`, `ex_machina`, `credo`, `dialyxir`, `sobelow`, `mix_audit`. Libraries that need config or migrations are added by the task that configures them: `nimble_totp` (only if two-factor login is enabled), `error_tracker` and `ex_cldr` (T0.7), `oban` (first background job, M2).
 - `mix precommit` alias: `format --check-formatted`, `credo --strict`, `sobelow --config`, `deps.audit`, `dialyzer`, `test`.
 - Folder layout as in spec 01 §4 (empty context modules are fine).
 
