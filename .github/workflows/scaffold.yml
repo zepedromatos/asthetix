@@ -36,7 +36,7 @@ jobs:
           set -e
           cat /tmp/asthetix/.gitignore .gitignore | awk '!seen[$0]++' > /tmp/merged.gitignore
           rsync -a \
-            --exclude README.md --exclude .gitignore \
+            --exclude .git --exclude README.md --exclude .gitignore \
             /tmp/asthetix/ ./
           mv /tmp/merged.gitignore .gitignore
           git rm -q --cached .github/scaffold-request || true
