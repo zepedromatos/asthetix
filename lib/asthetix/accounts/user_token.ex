@@ -1,5 +1,5 @@
 defmodule Asthetix.Accounts.UserToken do
-  use Ecto.Schema
+  use Asthetix.Schema
   import Ecto.Query
   alias Asthetix.Accounts.UserToken
 
@@ -11,9 +11,8 @@ defmodule Asthetix.Accounts.UserToken do
   @magic_link_validity_in_minutes 15
   @change_email_validity_in_days 7
   @session_validity_in_days 14
+  @end_sessions_validity_in_days 7
 
-  @primary_key {:id, :binary_id, autogenerate: true}
-  @foreign_key_type :binary_id
   schema "users_tokens" do
     field :token, :binary
     field :context, :string
@@ -144,6 +143,30 @@ defmodule Asthetix.Accounts.UserToken do
         query =
           from token in by_token_and_context_query(hashed_token, context),
             where: token.inserted_at > ago(@change_email_validity_in_days, "day")
+
+        {:ok, query}
+
+      :error ->
+        :error
+    end
+  end
+
+  @doc """
+  Checks an "end all sessions" token (sent in the new-device alert email,
+  spec 03 §1) and returns a query for its user. Valid for
+  #{@end_sessions_validity_in_days} days and only while the email is unchanged.
+  """
+  def verify_end_sessions_token_query(token) do
+    case Base.url_decode64(token, padding: false) do
+      {:ok, decoded_token} ->
+        hashed_token = :crypto.hash(@hash_algorithm, decoded_token)
+
+        query =
+          from token in by_token_and_context_query(hashed_token, "end_sessions"),
+            join: user in assoc(token, :user),
+            where: token.inserted_at > ago(^@end_sessions_validity_in_days, "day"),
+            where: token.sent_to == user.email,
+            select: user
 
         {:ok, query}
 

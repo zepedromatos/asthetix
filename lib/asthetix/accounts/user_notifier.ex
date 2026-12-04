@@ -5,6 +5,49 @@ defmodule Asthetix.Accounts.UserNotifier do
   alias Asthetix.Accounts.User
 
   # Delivers the email using the application mailer.
+  @doc """
+  New-device sign-in alert (spec 03 §1). No health data, no clinic names.
+  """
+  def deliver_new_device_alert(user, %{at: at, user_agent: user_agent}, end_sessions_url) do
+    deliver(user.email, "New sign-in to your Asthetix account", """
+
+    ==============================
+
+    Hi #{user.email},
+
+    Your Asthetix account was just signed in to from a device we haven't seen before.
+
+    When: #{Calendar.strftime(at, "%Y-%m-%d %H:%M UTC")}
+    Device: #{user_agent || "unknown"}
+
+    If this was you, you can ignore this email.
+
+    If it wasn't, end all sessions now and then change your password:
+
+    #{end_sessions_url}
+
+    ==============================
+    """)
+  end
+
+  @doc "Password login temporarily locked after repeated failures (spec 03 §1)."
+  def deliver_lockout_notice(user) do
+    deliver(user.email, "Too many sign-in attempts on your Asthetix account", """
+
+    ==============================
+
+    Hi #{user.email},
+
+    There were too many failed password sign-in attempts on your account, so
+    password sign-in is paused for 15 minutes.
+
+    If this was you, wait a few minutes or sign in with an email link instead.
+    If it wasn't, someone may be trying to guess your password. Consider changing it.
+
+    ==============================
+    """)
+  end
+
   defp deliver(recipient, subject, body) do
     email =
       new()

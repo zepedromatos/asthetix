@@ -42,3 +42,10 @@ config :phoenix_live_view,
 # Sort query params output of verified routes for robust url comparisons
 config :phoenix,
   sort_verified_routes_query_params: true
+
+# Session timeouts are exercised by explicit plug options in their own tests,
+# so generated auth tests that move tokens back in time keep working.
+config :asthetix, :session_timeout, idle_minutes: nil, absolute_hours: nil
+
+# No progressive delay on failed logins in tests.
+config :asthetix, :login_failure_delay_ms, 0

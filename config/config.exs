@@ -10,7 +10,7 @@ import Config
 config :asthetix, :scopes,
   user: [
     default: true,
-    module: Asthetix.Accounts.Scope,
+    module: Asthetix.Scope,
     assign_key: :current_scope,
     access_path: [:user, :id],
     schema_key: :user_id,
@@ -30,6 +30,9 @@ config :asthetix, Asthetix.Repo,
   migration_primary_key: [type: :binary_id],
   migration_foreign_key: [type: :binary_id],
   migration_timestamps: [type: :utc_datetime_usec]
+
+# Session limits (spec 03 §1). Per-role values arrive with memberships in M1.
+config :asthetix, :session_timeout, idle_minutes: 30, absolute_hours: 12
 
 # Configure the endpoint
 config :asthetix, AsthetixWeb.Endpoint,

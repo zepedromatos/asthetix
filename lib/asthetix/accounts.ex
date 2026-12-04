@@ -6,7 +6,7 @@ defmodule Asthetix.Accounts do
   import Ecto.Query, warn: false
   alias Asthetix.Repo
 
-  alias Asthetix.Accounts.{User, UserToken, UserNotifier}
+  alias Asthetix.Accounts.{User, UserDevice, UserNotifier, UserToken}
 
   ## Database getters
 
@@ -279,6 +279,125 @@ defmodule Asthetix.Accounts do
   def delete_user_session_token(token) do
     Repo.delete_all(from(UserToken, where: [token: ^token, context: "session"]))
     :ok
+  end
+
+  ## Authentication seam (spec 03 §1)
+
+  @doc """
+  Checks email + password. All password logins go through here, so a second
+  factor can be added later without touching callers.
+  """
+  @spec authenticate(String.t(), String.t()) ::
+          {:ok, User.t()} | {:error, :invalid_credentials | :second_factor_required}
+  def authenticate(email, password) when is_binary(email) and is_binary(password) do
+    case get_user_by_email_and_password(email, password) do
+      nil ->
+        {:error, :invalid_credentials}
+
+      user ->
+        if second_factor_required?(user),
+          do: {:error, :second_factor_required},
+          else: {:ok, user}
+    end
+  end
+
+  @doc "Two-factor login is deferred from the MVP (spec 08 §9, gate G2)."
+  @spec second_factor_required?(User.t()) :: boolean()
+  def second_factor_required?(%User{}), do: false
+
+  ## Devices and new-sign-in alerts (spec 03 §1)
+
+  @doc """
+  Records that `user` signed in from the device identified by `device_id`
+  (a random value from a signed cookie; only its hash is stored).
+
+  Returns `{:known, device}` or `{:new, device, devices_seen_before}`.
+  """
+  @spec record_login_device(User.t(), String.t(), String.t() | nil) ::
+          {:known, UserDevice.t()} | {:new, UserDevice.t(), non_neg_integer()}
+  def record_login_device(%User{} = user, device_id, user_agent) when is_binary(device_id) do
+    hash = :sha256 |> :crypto.hash(device_id) |> Base.encode16(case: :lower)
+    now = DateTime.utc_now()
+    user_agent = user_agent && String.slice(user_agent, 0, 255)
+
+    case Repo.get_by(UserDevice, user_id: user.id, device_hash: hash) do
+      %UserDevice{} = device ->
+        device =
+          device
+          |> Ecto.Changeset.change(last_seen_at: now, user_agent: user_agent)
+          |> Repo.update!()
+
+        {:known, device}
+
+      nil ->
+        seen_before = Repo.aggregate(from(d in UserDevice, where: d.user_id == ^user.id), :count)
+
+        device =
+          Repo.insert!(%UserDevice{
+            user_id: user.id,
+            device_hash: hash,
+            user_agent: user_agent,
+            first_seen_at: now,
+            last_seen_at: now
+          })
+
+        {:new, device, seen_before}
+    end
+  end
+
+  @doc """
+  Emails `user` about a sign-in from a new device, with a single-use link to
+  end all sessions.
+  """
+  def deliver_new_device_alert(%User{} = user, details, end_sessions_url_fun)
+      when is_function(end_sessions_url_fun, 1) do
+    {encoded_token, user_token} = UserToken.build_email_token(user, "end_sessions")
+    Repo.insert!(user_token)
+    UserNotifier.deliver_new_device_alert(user, details, end_sessions_url_fun.(encoded_token))
+  end
+
+  @doc "The user an end-all-sessions token belongs to, or nil if invalid or expired."
+  @spec get_user_by_end_sessions_token(String.t()) :: User.t() | nil
+  def get_user_by_end_sessions_token(token) do
+    with {:ok, query} <- UserToken.verify_end_sessions_token_query(token),
+         %User{} = user <- Repo.one(query) do
+      user
+    else
+      _ -> nil
+    end
+  end
+
+  @doc """
+  Ends every session of the token's user and consumes the token.
+  Returns the deleted session tokens so their LiveViews can be disconnected.
+  """
+  @spec end_all_sessions(String.t()) :: {:ok, {User.t(), [UserToken.t()]}} | {:error, :invalid_token}
+  def end_all_sessions(token) do
+    case get_user_by_end_sessions_token(token) do
+      nil ->
+        {:error, :invalid_token}
+
+      user ->
+        Repo.transact(fn ->
+          sessions = Repo.all(from(t in UserToken, where: t.user_id == ^user.id and t.context == "session"))
+
+          Repo.delete_all(
+            from(t in UserToken,
+              where: t.user_id == ^user.id and t.context in ["session", "end_sessions"]
+            )
+          )
+
+          {:ok, {user, sessions}}
+        end)
+    end
+  end
+
+  @doc "Tells the account owner (if the email exists) that password login is temporarily locked."
+  def deliver_lockout_notice(email) when is_binary(email) do
+    case get_user_by_email(email) do
+      %User{} = user -> UserNotifier.deliver_lockout_notice(user)
+      nil -> {:ok, :no_user}
+    end
   end
 
   ## Token helper

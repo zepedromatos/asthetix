@@ -2,6 +2,9 @@ defmodule AsthetixWeb.UserSessionController do
   use AsthetixWeb, :controller
 
   alias Asthetix.Accounts
+  alias Asthetix.Audit
+  alias AsthetixWeb.ClientIP
+  alias AsthetixWeb.LoginThrottle
   alias AsthetixWeb.UserAuth
 
   def create(conn, %{"_action" => "confirmed"} = params) do
@@ -29,20 +32,51 @@ defmodule AsthetixWeb.UserSessionController do
     end
   end
 
-  # email + password login
+  # email + password login (spec 03 §1: throttled, locked after repeated failures)
   defp create(conn, %{"user" => user_params}, info) do
     %{"email" => email, "password" => password} = user_params
+    ip_hash = ClientIP.hash(conn)
 
-    if user = Accounts.get_user_by_email_and_password(email, password) do
+    with :ok <- LoginThrottle.check_password_login(email, ip_hash),
+         {:ok, user} <- Accounts.authenticate(email, password) do
+      LoginThrottle.reset(email)
+
       conn
       |> put_flash(:info, info)
       |> UserAuth.log_in_user(user, user_params)
     else
-      # In order to prevent user enumeration attacks, don't disclose whether the email is registered.
-      conn
-      |> put_flash(:error, "Invalid email or password")
-      |> put_flash(:email, String.slice(email, 0, 160))
-      |> redirect(to: ~p"/users/log-in")
+      {:error, reason} when reason in [:locked, :rate_limited] ->
+        {:ok, _} =
+          Audit.record_event(nil, "login.blocked", nil, %{"reason" => Atom.to_string(reason)},
+            ip_hash: ip_hash
+          )
+
+        conn
+        |> put_flash(
+          :error,
+          "Too many sign-in attempts. Try again in 15 minutes, or sign in with an email link."
+        )
+        |> put_flash(:email, String.slice(email, 0, 160))
+        |> redirect(to: ~p"/users/log-in")
+
+      {:error, _invalid} ->
+        if LoginThrottle.record_failure(email) == :locked_now do
+          Accounts.deliver_lockout_notice(email)
+
+          {:ok, _} =
+            Audit.record_event(nil, "login.locked", nil, %{}, ip_hash: ip_hash)
+        end
+
+        {:ok, _} =
+          Audit.record_event(nil, "login.failure", nil, %{"reason" => "invalid_credentials"},
+            ip_hash: ip_hash
+          )
+
+        # In order to prevent user enumeration attacks, don't disclose whether the email is registered.
+        conn
+        |> put_flash(:error, "Invalid email or password")
+        |> put_flash(:email, String.slice(email, 0, 160))
+        |> redirect(to: ~p"/users/log-in")
     end
   end
 

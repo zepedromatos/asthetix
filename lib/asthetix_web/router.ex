@@ -11,6 +11,7 @@ defmodule AsthetixWeb.Router do
     plug :protect_from_forgery
     plug :put_secure_browser_headers
     plug :fetch_current_scope_for_user
+    plug AsthetixWeb.SessionTimeout
   end
 
   pipeline :api do
@@ -70,6 +71,8 @@ defmodule AsthetixWeb.Router do
     end
 
     post "/users/log-in", UserSessionController, :create
+    get "/users/end-sessions/:token", UserEndSessionsController, :show
+    post "/users/end-sessions/:token", UserEndSessionsController, :delete
     delete "/users/log-out", UserSessionController, :delete
   end
 end

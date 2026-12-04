@@ -37,6 +37,15 @@ defmodule Asthetix.Scope do
             ip_hash: nil,
             channel: :ui
 
+  @doc """
+  Scope for an authenticated user, as used by the authentication layer
+  (phx.gen.auth). Tenant fields are filled in when a context is chosen (M1).
+  Returns `nil` for `nil`.
+  """
+  @spec for_user(Asthetix.Accounts.User.t() | nil) :: t() | nil
+  def for_user(%Asthetix.Accounts.User{} = user), do: %__MODULE__{user: user}
+  def for_user(nil), do: nil
+
   @doc "A scope with no user and no tenant access (e.g. before login). RLS returns no rows."
   @spec anonymous(keyword()) :: t()
   def anonymous(attrs \\ []), do: struct!(__MODULE__, attrs)

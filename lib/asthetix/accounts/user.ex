@@ -1,9 +1,9 @@
 defmodule Asthetix.Accounts.User do
-  use Ecto.Schema
+  use Asthetix.Schema
+
+  @type t :: %__MODULE__{}
   import Ecto.Changeset
 
-  @primary_key {:id, :binary_id, autogenerate: true}
-  @foreign_key_type :binary_id
   schema "users" do
     field :email, :string
     field :password, :string, virtual: true, redact: true
@@ -80,10 +80,21 @@ defmodule Asthetix.Accounts.User do
     |> validate_password(opts)
   end
 
+  # Spec 03 §1: reject common/breached passwords from a committed list
+  # (no network lookups). See priv/security/README.md.
+  defp validate_not_common(changeset) do
+    validate_change(changeset, :password, fn :password, password ->
+      if Asthetix.Accounts.PasswordPolicy.common?(password),
+        do: [password: "is too common; choose a less predictable password"],
+        else: []
+    end)
+  end
+
   defp validate_password(changeset, opts) do
     changeset
     |> validate_required([:password])
     |> validate_length(:password, min: 12, max: 72)
+    |> validate_not_common()
     # Examples of additional password validation:
     # |> validate_format(:password, ~r/[a-z]/, message: "at least one lower case character")
     # |> validate_format(:password, ~r/[A-Z]/, message: "at least one upper case character")

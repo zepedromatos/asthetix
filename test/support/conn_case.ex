@@ -46,7 +46,7 @@ defmodule AsthetixWeb.ConnCase do
   """
   def register_and_log_in_user(%{conn: conn} = context) do
     user = Asthetix.AccountsFixtures.user_fixture()
-    scope = Asthetix.Accounts.Scope.for_user(user)
+    scope = Asthetix.Scope.for_user(user)
 
     opts =
       context

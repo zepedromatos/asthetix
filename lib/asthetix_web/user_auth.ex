@@ -5,7 +5,9 @@ defmodule AsthetixWeb.UserAuth do
   import Phoenix.Controller
 
   alias Asthetix.Accounts
-  alias Asthetix.Accounts.Scope
+  alias Asthetix.Audit
+  alias Asthetix.Scope
+  alias AsthetixWeb.ClientIP
 
   # Make the remember me cookie valid for 14 days. This should match
   # the session validity setting in UserToken.
@@ -26,6 +28,10 @@ defmodule AsthetixWeb.UserAuth do
   # the reissuing of tokens completely.
   @session_reissue_age_in_days 7
 
+  # Long-lived random device ID (only its hash is stored) for new-sign-in alerts.
+  @device_cookie "_asthetix_device"
+  @device_cookie_options [sign: true, max_age: 400 * 24 * 60 * 60, same_site: "Lax"]
+
   @doc """
   Logs the user in.
 
@@ -37,8 +43,79 @@ defmodule AsthetixWeb.UserAuth do
 
     conn
     |> create_or_extend_session(user, params)
+    |> track_device(user)
+    |> record_login(user)
     |> delete_session(:user_return_to)
     |> redirect(to: user_return_to || signed_in_path(conn))
+  end
+
+  @doc """
+  Ends the current session because it timed out (see `AsthetixWeb.SessionTimeout`):
+  deletes the session token and remember-me cookie, disconnects LiveViews, and
+  redirects to the login page.
+  """
+  def expire_session(conn) do
+    user_token = get_session(conn, :user_token)
+    user_token && Accounts.delete_user_session_token(user_token)
+
+    if live_socket_id = get_session(conn, :live_socket_id) do
+      AsthetixWeb.Endpoint.broadcast(live_socket_id, "disconnect", %{})
+    end
+
+    flash = conn.assigns[:flash] || %{}
+
+    conn
+    |> renew_session(nil)
+    |> delete_resp_cookie(@remember_me_cookie, @remember_me_options)
+    |> Phoenix.Controller.merge_flash(flash)
+    |> redirect(to: ~p"/users/log-in")
+    |> halt()
+  end
+
+  defp record_login(conn, user) do
+    {:ok, _} =
+      Audit.record_event(Scope.for_user(user), "login.success", {"users", user.id}, %{},
+        ip_hash: ClientIP.hash(conn)
+      )
+
+    conn
+  end
+
+  # Spec 03 §1: email the user when they sign in from a device we haven't seen.
+  # The first device ever is not alerted (that's the account being set up).
+  defp track_device(conn, user) do
+    conn = fetch_cookies(conn, signed: [@device_cookie])
+
+    {device_id, conn} =
+      case conn.cookies[@device_cookie] do
+        id when is_binary(id) ->
+          {id, conn}
+
+        _ ->
+          id = Base.url_encode64(:crypto.strong_rand_bytes(32), padding: false)
+          {id, put_resp_cookie(conn, @device_cookie, id, @device_cookie_options)}
+      end
+
+    user_agent = conn |> get_req_header("user-agent") |> List.first()
+
+    case Accounts.record_login_device(user, device_id, user_agent) do
+      {:new, _device, seen_before} when seen_before > 0 ->
+        Accounts.deliver_new_device_alert(
+          user,
+          %{at: DateTime.utc_now(), user_agent: user_agent},
+          &url(~p"/users/end-sessions/#{&1}")
+        )
+
+        {:ok, _} =
+          Audit.record_event(Scope.for_user(user), "login.new_device", {"users", user.id}, %{},
+            ip_hash: ClientIP.hash(conn)
+          )
+
+        conn
+
+      _ ->
+        conn
+    end
   end
 
   @doc """

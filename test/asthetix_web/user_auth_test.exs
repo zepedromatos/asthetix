@@ -3,7 +3,7 @@ defmodule AsthetixWeb.UserAuthTest do
 
   alias Phoenix.LiveView
   alias Asthetix.Accounts
-  alias Asthetix.Accounts.Scope
+  alias Asthetix.Scope
   alias AsthetixWeb.UserAuth
 
   import Asthetix.AccountsFixtures

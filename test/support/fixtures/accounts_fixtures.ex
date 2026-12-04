@@ -7,7 +7,7 @@ defmodule Asthetix.AccountsFixtures do
   import Ecto.Query
 
   alias Asthetix.Accounts
-  alias Asthetix.Accounts.Scope
+  alias Asthetix.Scope
 
   def unique_user_email, do: "user#{System.unique_integer()}@example.com"
   def valid_user_password, do: "hello world!"
