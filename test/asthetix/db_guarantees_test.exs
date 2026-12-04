@@ -128,7 +128,10 @@ defmodule Asthetix.DbGuaranteesTest do
     end
 
     test "rejects unsafe table names" do
-      assert_raise ArgumentError, fn -> Asthetix.Migration.insert_only_statements("x; DROP TABLE y") end
+      assert_raise ArgumentError, fn ->
+        Asthetix.Migration.insert_only_statements("x; DROP TABLE y")
+      end
+
       assert_raise ArgumentError, fn -> Asthetix.Migration.enable_rls_statements("Bad-Name") end
     end
   end
