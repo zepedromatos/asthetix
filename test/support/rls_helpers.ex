@@ -32,10 +32,10 @@ defmodule Asthetix.RLSHelpers do
     end
 
     if Keyword.get(opts, :rls, true) do
-      {sql, _} =
-        Asthetix.Migration.enable_rls_sql(table, patient: Keyword.get(opts, :patient, true))
+      {statements, _} =
+        Asthetix.Migration.enable_rls_statements(table, patient: Keyword.get(opts, :patient, true))
 
-      exec_multi!(sql)
+      Enum.each(statements, &Repo.query!/1)
     end
 
     Repo.query!("GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE ON #{table} TO #{@tester}")
