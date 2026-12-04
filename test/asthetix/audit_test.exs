@@ -78,7 +78,9 @@ defmodule Asthetix.AuditTest do
             Audit.record_access(
               doctor_scope([mine]),
               :view_record,
-              {"visits", Ecto.UUID.generate()}, clinic_id: other)
+              {"visits", Ecto.UUID.generate()},
+              clinic_id: other
+            )
           end)
         end)
 
@@ -114,7 +116,9 @@ defmodule Asthetix.AuditTest do
         Audit.record_access(
           doctor_scope([clinic]),
           :view_record,
-          {"visits", Ecto.UUID.generate()}, clinic_id: clinic)
+          {"visits", Ecto.UUID.generate()},
+          clinic_id: clinic
+        )
 
       assert {:error, error} =
                in_savepoint(fn -> Repo.query!("UPDATE access_events SET actor_role = 'x'") end)
@@ -144,7 +148,9 @@ defmodule Asthetix.AuditTest do
           doctor_scope([clinic]),
           "membership.end",
           {"memberships", Ecto.UUID.generate()},
-          %{"reason" => "left"}, clinic_id: clinic)
+          %{"reason" => "left"},
+          clinic_id: clinic
+        )
 
       assert as_tester([clinic_ids: [clinic]], fn -> count("audit_events") end) == 1
       assert as_tester([clinic_ids: [Ecto.UUID.generate()]], fn -> count("audit_events") end) == 0
