@@ -15,7 +15,7 @@ defmodule Asthetix.MixProject do
       dialyzer: [
         plt_local_path: "priv/plts",
         plt_core_path: "priv/plts",
-        plt_add_apps: [:mix, :ex_unit]
+        plt_add_apps: [:mix, :ex_unit, :credo]
       ]
     ]
   end
@@ -37,7 +37,8 @@ defmodule Asthetix.MixProject do
   end
 
   # Specifies which paths to compile per environment.
-  defp elixirc_paths(:test), do: ["lib", "test/support"]
+  defp elixirc_paths(:test), do: ["lib", "test/support", "credo/checks"]
+  defp elixirc_paths(:dev), do: ["lib", "credo/checks"]
   defp elixirc_paths(_), do: ["lib"]
 
   # Specifies your project dependencies.
