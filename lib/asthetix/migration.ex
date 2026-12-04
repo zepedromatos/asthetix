@@ -1,0 +1,107 @@
+defmodule Asthetix.Migration do
+  @moduledoc """
+  Migration helpers for the database-level guarantees in spec 02 §5 and spec 03 §6.
+
+      import Asthetix.Migration
+
+      def change do
+        create table(:access_events) do ... end
+        insert_only(:access_events)
+        enable_rls(:access_events, patient: true)
+      end
+
+  The `*_sql/2` functions return the raw SQL so tests can apply exactly the same
+  statements to throwaway tables.
+  """
+
+  import Ecto.Migration, only: [execute: 2]
+
+  @doc "Makes `table` insert-only: UPDATE, DELETE and TRUNCATE raise."
+  @spec insert_only(atom() | String.t()) :: :ok
+  def insert_only(table) do
+    {up, down} = insert_only_sql(table)
+    execute(up, down)
+  end
+
+  @doc """
+  Enables and forces row-level security on `table`, restricted to the clinics in
+  the `asthetix.clinic_ids` session setting.
+
+  Options:
+    * `:patient` – also allow rows whose `patient_id` matches `asthetix.patient_id`
+      (patient context, read-only by convention). Default `false`.
+  """
+  @spec enable_rls(atom() | String.t(), keyword()) :: :ok
+  def enable_rls(table, opts \\ []) do
+    {up, down} = enable_rls_sql(table, opts)
+    execute(up, down)
+  end
+
+  @doc false
+  @spec insert_only_sql(atom() | String.t()) :: {String.t(), String.t()}
+  def insert_only_sql(table) do
+    t = ident!(table)
+
+    up = """
+    CREATE TRIGGER #{t}_insert_only BEFORE UPDATE OR DELETE ON #{t}
+      FOR EACH ROW EXECUTE FUNCTION asthetix_forbid_mutation();
+    CREATE TRIGGER #{t}_no_truncate BEFORE TRUNCATE ON #{t}
+      FOR EACH STATEMENT EXECUTE FUNCTION asthetix_forbid_mutation();
+    """
+
+    down = """
+    DROP TRIGGER IF EXISTS #{t}_no_truncate ON #{t};
+    DROP TRIGGER IF EXISTS #{t}_insert_only ON #{t};
+    """
+
+    {up, down}
+  end
+
+  @doc false
+  @spec enable_rls_sql(atom() | String.t(), keyword()) :: {String.t(), String.t()}
+  def enable_rls_sql(table, opts \\ []) do
+    t = ident!(table)
+
+    condition =
+      if Keyword.get(opts, :patient, false),
+        do: "(#{clinic_clause()}) OR (#{patient_clause()})",
+        else: clinic_clause()
+
+    up = """
+    ALTER TABLE #{t} ENABLE ROW LEVEL SECURITY;
+    ALTER TABLE #{t} FORCE ROW LEVEL SECURITY;
+    CREATE POLICY #{t}_tenant_isolation ON #{t}
+      USING (#{condition})
+      WITH CHECK (#{condition});
+    """
+
+    down = """
+    DROP POLICY IF EXISTS #{t}_tenant_isolation ON #{t};
+    ALTER TABLE #{t} NO FORCE ROW LEVEL SECURITY;
+    ALTER TABLE #{t} DISABLE ROW LEVEL SECURITY;
+    """
+
+    {up, down}
+  end
+
+  # Session settings are set per transaction by Repo.scoped/2 (spec 03 §6).
+  # Once a custom setting has been used in a session it reverts to '' (not NULL)
+  # after the transaction, hence the NULLIF. No setting => no rows (fail closed).
+  defp clinic_clause do
+    "clinic_id = ANY (string_to_array(NULLIF(current_setting('asthetix.clinic_ids', true), ''), ',')::uuid[])"
+  end
+
+  defp patient_clause do
+    "patient_id = NULLIF(current_setting('asthetix.patient_id', true), '')::uuid"
+  end
+
+  defp ident!(table) do
+    name = to_string(table)
+
+    if Regex.match?(~r/\A[a-z_][a-z0-9_]{0,40}\z/, name) do
+      name
+    else
+      raise ArgumentError, "invalid table name: #{inspect(name)}"
+    end
+  end
+end
