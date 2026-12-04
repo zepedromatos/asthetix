@@ -104,7 +104,7 @@ defmodule Asthetix.Migration do
     {up, down}
   end
 
-  defp run_all(statements), do: Enum.each(statements, &repo().query!(&1, [], log: :info))
+  defp run_all(statements), do: Enum.each(statements, &repo().query!(&1, [], log: false))
 
   # Session settings are set per transaction by Repo.scoped/2 (spec 03 §6).
   # Once a custom setting has been used in a session it reverts to '' (not NULL)

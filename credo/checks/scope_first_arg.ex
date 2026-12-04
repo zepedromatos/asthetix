@@ -8,6 +8,8 @@ defmodule Asthetix.Credo.ScopeFirstArg do
     param_defaults: [
       exempt_modules: [
         Asthetix,
+        # Authentication boundary: runs before a scope exists (spec 03 §1).
+        Asthetix.Accounts,
         Asthetix.Application,
         Asthetix.DbGuard,
         Asthetix.Mailer,
