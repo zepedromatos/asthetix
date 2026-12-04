@@ -4,13 +4,16 @@ defmodule AsthetixWeb.LocaleTest do
   import Phoenix.LiveViewTest
   import Asthetix.AccountsFixtures
 
+  alias Asthetix.Accounts
+  alias Asthetix.Accounts.UserNotifier
+  alias AsthetixWeb.CoreComponents
   alias AsthetixWeb.Locale
 
   describe "plug" do
     test "defaults to the configured locale (en in tests)", %{conn: conn} do
       conn = get(conn, ~p"/")
       assert conn.assigns.locale == "en"
-      assert html_response(conn, 200) =~ ~s(<html lang="en")
+      assert html_response(conn, 200) =~ ~s( lang="en">)
     end
 
     test "Accept-Language pt picks pt_PT", %{conn: conn} do
@@ -20,7 +23,7 @@ defmodule AsthetixWeb.LocaleTest do
         |> get(~p"/users/log-in")
 
       html = html_response(conn, 200)
-      assert html =~ ~s(<html lang="pt-PT")
+      assert html =~ ~s( lang="pt-PT">)
       assert html =~ "Iniciar sessão"
       assert html =~ "Entrar com email"
       assert get_session(conn, :locale) == "pt_PT"
@@ -47,7 +50,7 @@ defmodule AsthetixWeb.LocaleTest do
       user = user_fixture()
 
       token =
-        extract_user_token(fn url -> Asthetix.Accounts.deliver_login_instructions(user, url) end)
+        extract_user_token(fn url -> Accounts.deliver_login_instructions(user, url) end)
 
       conn =
         conn
@@ -80,10 +83,10 @@ defmodule AsthetixWeb.LocaleTest do
     test "changeset errors are translated" do
       Gettext.put_locale(AsthetixWeb.Gettext, "pt_PT")
 
-      assert AsthetixWeb.CoreComponents.translate_error({"can't be blank", []}) ==
+      assert CoreComponents.translate_error({"can't be blank", []}) ==
                "não pode estar vazio"
 
-      assert AsthetixWeb.CoreComponents.translate_error(
+      assert CoreComponents.translate_error(
                {"should be at least %{count} character(s)", [count: 12]}
              ) == "deve ter pelo menos 12 caracteres"
     end
@@ -93,7 +96,7 @@ defmodule AsthetixWeb.LocaleTest do
       Gettext.put_locale(AsthetixWeb.Gettext, "pt_PT")
 
       {:ok, email} =
-        Asthetix.Accounts.UserNotifier.deliver_login_instructions(user, "https://x/[TOKEN]")
+        UserNotifier.deliver_login_instructions(user, "https://x/[TOKEN]")
 
       assert email.subject == "Instruções de confirmação"
       assert email.text_body =~ "Pode confirmar a sua conta"

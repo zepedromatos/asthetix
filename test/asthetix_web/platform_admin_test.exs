@@ -4,8 +4,11 @@ defmodule AsthetixWeb.PlatformAdminTest do
   import Asthetix.AccountsFixtures
   import Ecto.Query
 
+  alias Asthetix.Accounts.User
   alias Asthetix.Audit.AuditEvent
   alias Asthetix.Repo
+  alias Asthetix.Scope
+  alias AsthetixWeb.PlatformAdmin
 
   # config/test.exs: platform_admin_emails: ["ops@example.com"]
 
@@ -32,8 +35,8 @@ defmodule AsthetixWeb.PlatformAdminTest do
   end
 
   test "unconfirmed admin emails are not admins" do
-    refute AsthetixWeb.PlatformAdmin.admin?(%Asthetix.Scope{
-             user: %Asthetix.Accounts.User{email: "ops@example.com", confirmed_at: nil}
+    refute PlatformAdmin.admin?(%Scope{
+             user: %User{email: "ops@example.com", confirmed_at: nil}
            })
   end
 end

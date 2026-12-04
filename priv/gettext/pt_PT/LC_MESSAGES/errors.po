@@ -2,7 +2,6 @@
 msgid ""
 msgstr ""
 "Language: pt_PT\n"
-"Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 msgid "are still associated with this entry"
 msgstr "ainda estão associados a este registo"
