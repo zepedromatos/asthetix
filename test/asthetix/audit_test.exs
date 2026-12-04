@@ -59,7 +59,11 @@ defmodule Asthetix.AuditTest do
 
     test "requires a clinic or a patient" do
       assert {:error, changeset} =
-               Audit.record_access(doctor_scope([]), :view_record, {"visits", Ecto.UUID.generate()})
+               Audit.record_access(
+                 doctor_scope([]),
+                 :view_record,
+                 {"visits", Ecto.UUID.generate()}
+               )
 
       assert "clinic_id or patient_id is required" in errors_on(changeset).clinic_id
     end
@@ -71,9 +75,10 @@ defmodule Asthetix.AuditTest do
       result =
         as_tester([clinic_ids: [mine]], fn ->
           in_savepoint(fn ->
-            Audit.record_access(doctor_scope([mine]), :view_record, {"visits", Ecto.UUID.generate()},
-              clinic_id: other
-            )
+            Audit.record_access(
+              doctor_scope([mine]),
+              :view_record,
+              {"visits", Ecto.UUID.generate()}, clinic_id: other)
           end)
         end)
 
@@ -88,7 +93,10 @@ defmodule Asthetix.AuditTest do
 
       for {clinic, p} <- [{c1, patient}, {c2, patient}, {c1, someone_else}] do
         {:ok, _} =
-          Audit.record_access(doctor_scope([clinic]), :view_record, {"visits", Ecto.UUID.generate()},
+          Audit.record_access(
+            doctor_scope([clinic]),
+            :view_record,
+            {"visits", Ecto.UUID.generate()},
             clinic_id: clinic,
             patient_id: p
           )
@@ -103,9 +111,10 @@ defmodule Asthetix.AuditTest do
       clinic = Ecto.UUID.generate()
 
       {:ok, _} =
-        Audit.record_access(doctor_scope([clinic]), :view_record, {"visits", Ecto.UUID.generate()},
-          clinic_id: clinic
-        )
+        Audit.record_access(
+          doctor_scope([clinic]),
+          :view_record,
+          {"visits", Ecto.UUID.generate()}, clinic_id: clinic)
 
       assert {:error, error} =
                in_savepoint(fn -> Repo.query!("UPDATE access_events SET actor_role = 'x'") end)
@@ -131,10 +140,11 @@ defmodule Asthetix.AuditTest do
       clinic = Ecto.UUID.generate()
 
       {:ok, _} =
-        Audit.record_event(doctor_scope([clinic]), "membership.end", {"memberships", Ecto.UUID.generate()},
-          %{"reason" => "left"},
-          clinic_id: clinic
-        )
+        Audit.record_event(
+          doctor_scope([clinic]),
+          "membership.end",
+          {"memberships", Ecto.UUID.generate()},
+          %{"reason" => "left"}, clinic_id: clinic)
 
       assert as_tester([clinic_ids: [clinic]], fn -> count("audit_events") end) == 1
       assert as_tester([clinic_ids: [Ecto.UUID.generate()]], fn -> count("audit_events") end) == 0
