@@ -30,6 +30,10 @@ defmodule Asthetix.Migration do
   Options:
     * `:patient` – also allow rows whose `patient_id` matches `asthetix.patient_id`
       (patient context, read-only by convention). Default `false`.
+    * `:append` – `:scoped` (default) applies the same condition to writes
+      (`WITH CHECK`). `:anywhere` lets any session INSERT (but still only read
+      in scope); use it only for append-only logs that must never lose an entry,
+      such as `audit_events` (spec 02 §7).
   """
   @spec enable_rls(atom() | String.t(), keyword()) :: :ok
   def enable_rls(table, opts \\ []) do
@@ -67,16 +71,33 @@ defmodule Asthetix.Migration do
         do: "(#{clinic_clause()}) OR (#{patient_clause()})",
         else: clinic_clause()
 
+    policies =
+      case Keyword.get(opts, :append, :scoped) do
+        :scoped ->
+          """
+          CREATE POLICY #{t}_tenant_isolation ON #{t}
+            USING (#{condition})
+            WITH CHECK (#{condition});
+          """
+
+        :anywhere ->
+          """
+          CREATE POLICY #{t}_tenant_read ON #{t} FOR SELECT
+            USING (#{condition});
+          CREATE POLICY #{t}_append ON #{t} FOR INSERT
+            WITH CHECK (true);
+          """
+      end
+
     up = """
     ALTER TABLE #{t} ENABLE ROW LEVEL SECURITY;
     ALTER TABLE #{t} FORCE ROW LEVEL SECURITY;
-    CREATE POLICY #{t}_tenant_isolation ON #{t}
-      USING (#{condition})
-      WITH CHECK (#{condition});
-    """
+    #{policies}    """
 
     down = """
     DROP POLICY IF EXISTS #{t}_tenant_isolation ON #{t};
+    DROP POLICY IF EXISTS #{t}_tenant_read ON #{t};
+    DROP POLICY IF EXISTS #{t}_append ON #{t};
     ALTER TABLE #{t} NO FORCE ROW LEVEL SECURITY;
     ALTER TABLE #{t} DISABLE ROW LEVEL SECURITY;
     """
