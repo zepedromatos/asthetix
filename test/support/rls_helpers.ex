@@ -27,8 +27,8 @@ defmodule Asthetix.RLSHelpers do
     """)
 
     if Keyword.get(opts, :insert_only, true) do
-      {sql, _} = Asthetix.Migration.insert_only_sql(table)
-      exec_multi!(sql)
+      {statements, _} = Asthetix.Migration.insert_only_statements(table)
+      Enum.each(statements, &Repo.query!/1)
     end
 
     if Keyword.get(opts, :rls, true) do
@@ -96,14 +96,6 @@ defmodule Asthetix.RLSHelpers do
   @spec pg_code(Postgrex.Error.t()) :: atom() | nil
   def pg_code(%Postgrex.Error{postgres: %{code: code}}), do: code
   def pg_code(_), do: nil
-
-  defp exec_multi!(sql) do
-    sql
-    |> String.split(~r/;\s*\n/, trim: true)
-    |> Enum.map(&String.trim/1)
-    |> Enum.reject(&(&1 == ""))
-    |> Enum.each(&Repo.query!/1)
-  end
 
   defp dump(nil), do: nil
   defp dump(uuid), do: Ecto.UUID.dump!(uuid)
