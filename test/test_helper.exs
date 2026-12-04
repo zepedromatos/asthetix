@@ -13,4 +13,10 @@ END
 $$;
 """)
 
+# Mirror production, where the app role owns (and so can use) every table: the
+# tester gets table privileges, and RLS alone decides which rows it sees.
+Asthetix.Repo.query!(
+  "GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE ON ALL TABLES IN SCHEMA public TO asthetix_rls_tester"
+)
+
 Ecto.Adapters.SQL.Sandbox.mode(Asthetix.Repo, :manual)
