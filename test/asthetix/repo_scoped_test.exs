@@ -78,7 +78,8 @@ defmodule Asthetix.RepoScopedTest do
   test "nesting with the same scope is allowed" do
     scope = %Scope{clinic_ids: [Ecto.UUID.generate()]}
 
-    assert {:ok, {:ok, :inner}} =
+    # The inner call returns {:ok, :inner}; the outer call unwraps it.
+    assert {:ok, :inner} =
              Repo.scoped(scope, fn -> Repo.scoped(scope, fn -> :inner end) end)
   end
 
