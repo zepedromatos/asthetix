@@ -79,7 +79,9 @@ defmodule AsthetixWeb.LocaleTest do
   describe "translations" do
     test "changeset errors are translated" do
       Gettext.put_locale(AsthetixWeb.Gettext, "pt_PT")
-      assert AsthetixWeb.CoreComponents.translate_error({"can't be blank", []}) == "não pode estar vazio"
+
+      assert AsthetixWeb.CoreComponents.translate_error({"can't be blank", []}) ==
+               "não pode estar vazio"
 
       assert AsthetixWeb.CoreComponents.translate_error(
                {"should be at least %{count} character(s)", [count: 12]}
@@ -89,7 +91,10 @@ defmodule AsthetixWeb.LocaleTest do
     test "account emails follow the process locale" do
       user = unconfirmed_user_fixture()
       Gettext.put_locale(AsthetixWeb.Gettext, "pt_PT")
-      {:ok, email} = Asthetix.Accounts.UserNotifier.deliver_login_instructions(user, "https://x/[TOKEN]")
+
+      {:ok, email} =
+        Asthetix.Accounts.UserNotifier.deliver_login_instructions(user, "https://x/[TOKEN]")
+
       assert email.subject == "Instruções de confirmação"
       assert email.text_body =~ "Pode confirmar a sua conta"
     end

@@ -95,7 +95,9 @@ defmodule Asthetix.Accounts.UserNotifier do
       |> to(recipient)
       |> from(Application.get_env(:asthetix, :mail_from, {"Asthetix", "no-reply@example.com"}))
       |> subject(subject)
-      |> text_body("\n==============================\n\n" <> body <> "\n\n==============================\n")
+      |> text_body(
+        "\n==============================\n\n" <> body <> "\n\n==============================\n"
+      )
 
     with {:ok, _metadata} <- Mailer.deliver(email) do
       {:ok, email}

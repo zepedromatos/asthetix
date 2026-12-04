@@ -51,6 +51,7 @@ defmodule AsthetixWeb.Router do
       live_dashboard "/dashboard",
         metrics: AsthetixWeb.Telemetry,
         csp_nonce_assign_key: :csp_nonce
+
       forward "/mailbox", Plug.Swoosh.MailboxPreview
     end
   end
@@ -60,13 +61,14 @@ defmodule AsthetixWeb.Router do
   scope "/platform" do
     pipe_through [:browser, :require_authenticated_user, :platform_admin]
 
-    error_tracker_dashboard "/errors",
+    error_tracker_dashboard("/errors",
       as: :platform_errors,
       on_mount: [
         {AsthetixWeb.UserAuth, :require_authenticated},
         {AsthetixWeb.PlatformAdmin, :require_platform_admin}
       ],
       csp_nonce_assign_key: :csp_nonce
+    )
   end
 
   ## Authentication routes
