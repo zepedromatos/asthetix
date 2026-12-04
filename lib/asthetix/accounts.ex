@@ -301,9 +301,14 @@ defmodule Asthetix.Accounts do
     end
   end
 
-  @doc "Two-factor login is deferred from the MVP (spec 08 §9, gate G2)."
+  @doc """
+  Whether `user` must complete a second factor. Two-factor login is deferred
+  from the MVP (spec 08 §9, gate G2); enabling it means setting
+  `config :asthetix, :require_second_factor, true` and adding the TOTP flow.
+  """
   @spec second_factor_required?(User.t()) :: boolean()
-  def second_factor_required?(%User{}), do: false
+  def second_factor_required?(%User{}),
+    do: Application.get_env(:asthetix, :require_second_factor, false) == true
 
   ## Devices and new-sign-in alerts (spec 03 §1)
 

@@ -8,7 +8,8 @@ defmodule AsthetixWeb.LoginThrottle do
     * per-email limit on magic-link requests.
 
   Counters are kept per email whether or not the account exists, so responses
-  don't reveal which emails are registered.
+  don't reveal which emails are registered. The failure counter isn't reset on
+  success; it simply expires with its 15-minute window.
   """
 
   alias Asthetix.RateLimit
@@ -50,13 +51,6 @@ defmodule AsthetixWeb.LoginThrottle do
     count = RateLimit.inc(fail_key(email), @window)
     delay(count)
     if count == @lock_after, do: :locked_now, else: :ok
-  end
-
-  @doc "Clears the failure counter after a successful login."
-  @spec reset(String.t()) :: :ok
-  def reset(email) do
-    RateLimit.set(fail_key(email), @window, 0)
-    :ok
   end
 
   @doc "Whether another magic-link email may be sent to `email` in this window."

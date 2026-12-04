@@ -3,6 +3,7 @@ defmodule AsthetixWeb.AuthHardeningTest do
   use AsthetixWeb.ConnCase, async: true
 
   import Asthetix.AccountsFixtures
+  import Asthetix.DataCase, only: [errors_on: 1]
 
   alias Asthetix.Accounts
   alias Asthetix.Accounts.User

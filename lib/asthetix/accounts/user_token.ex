@@ -1,5 +1,7 @@
 defmodule Asthetix.Accounts.UserToken do
   use Asthetix.Schema
+
+  @type t :: %__MODULE__{}
   import Ecto.Query
   alias Asthetix.Accounts.UserToken
 

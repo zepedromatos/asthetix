@@ -39,8 +39,6 @@ defmodule AsthetixWeb.UserSessionController do
 
     with :ok <- LoginThrottle.check_password_login(email, ip_hash),
          {:ok, user} <- Accounts.authenticate(email, password) do
-      LoginThrottle.reset(email)
-
       conn
       |> put_flash(:info, info)
       |> UserAuth.log_in_user(user, user_params)
