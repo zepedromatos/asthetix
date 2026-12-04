@@ -29,7 +29,7 @@ defmodule Asthetix.Repo do
 
     case Process.get(@scope_key) do
       nil -> run_scoped(key, fun)
-      ^key -> fun |> apply([]) |> normalize()
+      ^key -> normalize(fun.())
       _other -> raise ArgumentError, "nested Repo.scoped/2 with a different tenant scope"
     end
   end
