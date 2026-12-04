@@ -47,6 +47,13 @@ config :phoenix,
 # so generated auth tests that move tokens back in time keep working.
 config :asthetix, :session_timeout, idle_minutes: nil, absolute_hours: nil
 
+# Tests assert English copy; pt_PT is covered by explicit locale tests.
+config :asthetix, AsthetixWeb.Gettext, default_locale: "en"
+
+config :error_tracker, enabled: false
+
+config :asthetix, :platform_admin_emails, ["ops@example.com"]
+
 # No progressive delay on failed logins in tests.
 config :asthetix, :login_failure_delay_ms, 0
 

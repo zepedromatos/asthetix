@@ -2,6 +2,7 @@ defmodule AsthetixWeb.Router do
   use AsthetixWeb, :router
 
   import AsthetixWeb.UserAuth
+  import ErrorTracker.Web.Router
 
   pipeline :browser do
     plug :accepts, ["html"]
@@ -10,8 +11,14 @@ defmodule AsthetixWeb.Router do
     plug :put_root_layout, html: {AsthetixWeb.Layouts, :root}
     plug :protect_from_forgery
     plug :put_secure_browser_headers
+    plug AsthetixWeb.CSP
+    plug AsthetixWeb.Locale
     plug :fetch_current_scope_for_user
     plug AsthetixWeb.SessionTimeout
+  end
+
+  pipeline :platform_admin do
+    plug AsthetixWeb.PlatformAdmin
   end
 
   pipeline :api do
@@ -41,9 +48,27 @@ defmodule AsthetixWeb.Router do
     scope "/dev" do
       pipe_through :browser
 
-      live_dashboard "/dashboard", metrics: AsthetixWeb.Telemetry
+      live_dashboard "/dashboard",
+        metrics: AsthetixWeb.Telemetry,
+        csp_nonce_assign_key: :csp_nonce
+
       forward "/mailbox", Plug.Swoosh.MailboxPreview
     end
+  end
+
+  ## Operator tooling (platform admins only; spec 03 §platform)
+
+  scope "/platform" do
+    pipe_through [:browser, :require_authenticated_user, :platform_admin]
+
+    error_tracker_dashboard("/errors",
+      as: :platform_errors,
+      on_mount: [
+        {AsthetixWeb.UserAuth, :require_authenticated},
+        {AsthetixWeb.PlatformAdmin, :require_platform_admin}
+      ],
+      csp_nonce_assign_key: :csp_nonce
+    )
   end
 
   ## Authentication routes

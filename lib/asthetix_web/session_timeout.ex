@@ -13,6 +13,8 @@ defmodule AsthetixWeb.SessionTimeout do
   the next HTTP request or LiveView mount enforces the limit.
   """
 
+  use Gettext, backend: AsthetixWeb.Gettext
+
   import Plug.Conn
   import Phoenix.Controller, only: [put_flash: 3]
 
@@ -36,7 +38,7 @@ defmodule AsthetixWeb.SessionTimeout do
         if idle_expired?(get_session(conn, :last_active_at), now, idle) or
              absolute_expired?(authenticated_at, now, absolute) do
           conn
-          |> put_flash(:info, "Your session expired. Please log in again.")
+          |> put_flash(:info, gettext("Your session expired. Please log in again."))
           |> UserAuth.expire_session()
         else
           put_session(conn, :last_active_at, now)
