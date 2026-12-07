@@ -52,6 +52,8 @@ defmodule AsthetixWeb do
     quote do
       use Phoenix.LiveView
 
+      on_mount AsthetixWeb.Locale
+
       unquote(html_helpers())
     end
   end

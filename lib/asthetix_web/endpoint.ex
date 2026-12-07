@@ -1,5 +1,6 @@
 defmodule AsthetixWeb.Endpoint do
   use Phoenix.Endpoint, otp_app: :asthetix
+  use ErrorTracker.Integrations.Plug
 
   # The session will be stored in the cookie and signed,
   # this means its contents can be read but not tampered with.
@@ -39,6 +40,8 @@ defmodule AsthetixWeb.Endpoint do
   plug Phoenix.LiveDashboard.RequestLogger,
     param_key: "request_logger",
     cookie_key: "request_logger"
+
+  plug AsthetixWeb.Health
 
   plug Plug.RequestId
   plug Plug.Telemetry, event_prefix: [:phoenix, :endpoint]

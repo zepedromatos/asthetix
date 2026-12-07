@@ -15,7 +15,7 @@ defmodule Asthetix.MixProject do
       dialyzer: [
         plt_local_path: "priv/plts",
         plt_core_path: "priv/plts",
-        plt_add_apps: [:mix, :ex_unit]
+        plt_add_apps: [:mix, :ex_unit, :credo]
       ]
     ]
   end
@@ -37,7 +37,8 @@ defmodule Asthetix.MixProject do
   end
 
   # Specifies which paths to compile per environment.
-  defp elixirc_paths(:test), do: ["lib", "test/support"]
+  defp elixirc_paths(:test), do: ["lib", "test/support", "credo/checks"]
+  defp elixirc_paths(:dev), do: ["lib", "credo/checks"]
   defp elixirc_paths(_), do: ["lib"]
 
   # Specifies your project dependencies.
@@ -45,6 +46,7 @@ defmodule Asthetix.MixProject do
   # Type `mix help deps` for examples and options.
   defp deps do
     [
+      {:bcrypt_elixir, "~> 3.0"},
       {:phoenix, "~> 1.8.17"},
       {:phoenix_ecto, "~> 4.5"},
       {:ecto_sql, "~> 3.13"},
@@ -75,6 +77,7 @@ defmodule Asthetix.MixProject do
       {:telemetry_metrics, "~> 1.0"},
       {:telemetry_poller, "~> 1.0"},
       {:gettext, "~> 1.0"},
+      {:error_tracker, "~> 0.9"},
       {:jason, "~> 1.2"},
       {:dns_cluster, "~> 0.2.0"},
       {:bandit, "~> 1.5"},
@@ -112,6 +115,8 @@ defmodule Asthetix.MixProject do
       test: ["ecto.create --quiet", "ecto.migrate --quiet", "test"],
       "assets.setup": ["tailwind.install --if-missing", "esbuild.install --if-missing"],
       "assets.build": ["compile", "tailwind asthetix", "esbuild asthetix"],
+      # Clever Cloud build goal (CC_MIX_BUILD_GOAL=cc.build); see docs/ops/staging.md.
+      "cc.build": ["compile", "assets.setup", "assets.deploy"],
       "assets.deploy": [
         "tailwind asthetix --minify",
         "esbuild asthetix --minify",
@@ -121,6 +126,7 @@ defmodule Asthetix.MixProject do
         "compile --warnings-as-errors",
         "deps.unlock --unused",
         "format",
+        "gettext.extract --check-up-to-date",
         "credo --strict",
         "sobelow --config",
         "deps.audit",

@@ -1,0 +1,23 @@
+<Layouts.app flash={@flash} current_scope={@current_scope}>
+  <div class="mx-auto max-w-sm space-y-6" id="end-sessions">
+    <div class="space-y-2">
+      <h1 class="text-lg font-semibold">{gettext("End all sessions?")}</h1>
+      <p class="text-sm opacity-80">
+        {gettext(
+          "This signs your account out on every device, including this one. You'll need to log in again. Then change your password."
+        )}
+      </p>
+    </div>
+
+    <.form
+      for={to_form(%{})}
+      action={~p"/users/end-sessions/#{@token}"}
+      method="post"
+      id="end_sessions_form"
+    >
+      <.button class="btn btn-primary w-full" id="end_sessions_button">
+        {gettext("End all sessions")}
+      </.button>
+    </.form>
+  </div>
+</Layouts.app>

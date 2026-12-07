@@ -73,6 +73,14 @@ Spec: 01 §2; 05 §5 (Logging row).
 
 **Done when:** UI switches language; a test asserts those params are filtered in logs.
 
+**As built (PR #6):**
+- Locale order is `?locale=` (pt_PT/en allowlist) → session → `Accept-Language` → `pt_PT`. A per-user language setting arrives with the profile screen in M1 and slots in before the session.
+- `ex_cldr` is deferred to M3 (dashboards), the first screen that formats dates and numbers for display. Until then, emails print UTC timestamps.
+- CSP is set by `AsthetixWeb.CSP` with a per-request script nonce (`@csp_nonce`), no `unsafe-inline` for scripts, `frame-ancestors 'none'`. Styles keep `'unsafe-inline'` (LiveView/topbar style attributes). The sobelow `Config.CSP` ignore stays, because sobelow only recognises CSP set through `put_secure_browser_headers`.
+- `error_tracker` lives at `/platform/errors` behind `AsthetixWeb.PlatformAdmin`: a confirmed user whose email is in `PLATFORM_ADMIN_EMAILS`. Others get a 404 and an `authz.denied` audit event. M1 replaces the allowlist with platform roles.
+- `AsthetixWeb.ErrorFilter` stores only request method, path (token-like segments redacted), LiveView module and event name. It drops params, query, headers, IP and event params. Exception messages are stored as-is, so exceptions must not interpolate personal data; re-check at the M5 gate.
+- CI fails if `.pot` files are stale (`mix gettext.extract --check-up-to-date`).
+
 ## T0.8 Staging on Clever Cloud
 Spec: 01 §3.
 - Clever Cloud: Elixir app + PostgreSQL add-on + Cellar add-on (EU region, standard zone; staging holds **synthetic data only**).

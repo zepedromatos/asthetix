@@ -14,7 +14,7 @@ config :asthetix, AsthetixWeb.Endpoint,
   force_ssl: [
     rewrite_on: [:x_forwarded_proto],
     exclude: [
-      # paths: ["/health"],
+      paths: ["/healthz"],
       hosts: ["localhost", "127.0.0.1"]
     ]
   ]
@@ -30,3 +30,9 @@ config :logger, level: :info
 
 # Runtime production configuration, including reading
 # of environment variables, is done on config/runtime.exs.
+
+# The Swoosh mailbox preview ships inline scripts; it exists only on staging.
+config :asthetix, AsthetixWeb.CSP, skip_prefixes: ["/staging/mailbox"]
+
+# Refuse to boot if the DB role can bypass row-level security (spec 03 §6).
+config :asthetix, :db_guard, true

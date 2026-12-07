@@ -7,6 +7,19 @@
 # General application configuration
 import Config
 
+config :asthetix, :scopes,
+  user: [
+    default: true,
+    module: Asthetix.Scope,
+    assign_key: :current_scope,
+    access_path: [:user, :id],
+    schema_key: :user_id,
+    schema_type: :binary_id,
+    schema_table: :users,
+    test_data_fixture: Asthetix.AccountsFixtures,
+    test_setup_helper: :register_and_log_in_user
+  ]
+
 config :asthetix,
   ecto_repos: [Asthetix.Repo],
   generators: [timestamp_type: :utc_datetime_usec, binary_id: true]
@@ -17,6 +30,29 @@ config :asthetix, Asthetix.Repo,
   migration_primary_key: [type: :binary_id],
   migration_foreign_key: [type: :binary_id],
   migration_timestamps: [type: :utc_datetime_usec]
+
+# UI locales (spec 01): Portuguese (Portugal) by default, English available.
+config :asthetix, AsthetixWeb.Gettext, default_locale: "pt_PT"
+
+# Error tracking stays in our own Postgres (no third-party processor; ADR-xx).
+# Context is reduced to non-identifying fields by AsthetixWeb.ErrorFilter.
+config :error_tracker,
+  repo: Asthetix.Repo,
+  otp_app: :asthetix,
+  filter: AsthetixWeb.ErrorFilter
+
+# Platform admins (operator tooling). Overridden from PLATFORM_ADMIN_EMAILS in prod.
+config :asthetix, :platform_admin_emails, []
+
+# Never log personal or secret parameters (spec 05; CLAUDE.md rule 8).
+# Matching is by substring, so "token" also covers "_csrf_token".
+config :phoenix, :filter_parameters, ~w(
+  password secret token name email phone nif notes body batch_number
+  birth address
+)
+
+# Session limits (spec 03 §1). Per-role values arrive with memberships in M1.
+config :asthetix, :session_timeout, idle_minutes: 30, absolute_hours: 12
 
 # Configure the endpoint
 config :asthetix, AsthetixWeb.Endpoint,

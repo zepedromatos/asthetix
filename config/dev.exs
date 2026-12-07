@@ -55,6 +55,9 @@ config :asthetix, AsthetixWeb.Endpoint,
 # Enable dev routes for dashboard and mailbox
 config :asthetix, dev_routes: true
 
+# The Swoosh mailbox preview ships inline scripts; dev-only, so no CSP there.
+config :asthetix, AsthetixWeb.CSP, skip_prefixes: ["/dev/mailbox"]
+
 # Do not include metadata nor timestamps in development logs
 config :logger, :default_formatter, format: "[$level] $message\n"
 
