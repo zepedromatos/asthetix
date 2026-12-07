@@ -30,3 +30,6 @@ config :logger, level: :info
 
 # Runtime production configuration, including reading
 # of environment variables, is done on config/runtime.exs.
+
+# Refuse to boot if the DB role can bypass row-level security (spec 03 §6).
+config :asthetix, :db_guard, true
