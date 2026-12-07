@@ -1,0 +1,54 @@
+name: deploy-staging
+
+# Deploys main to the Clever Cloud staging app after CI passes on main.
+# Needs repo secrets CLEVER_TOKEN, CLEVER_SECRET and variable CLEVER_APP_ID
+# (see docs/ops/staging.md). Skips quietly until they exist.
+
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-24.04
+    env:
+      CLEVER_TOKEN: ${{ secrets.CLEVER_TOKEN }}
+      CLEVER_SECRET: ${{ secrets.CLEVER_SECRET }}
+      CLEVER_APP_ID: ${{ vars.CLEVER_APP_ID }}
+    steps:
+      - name: Check configuration
+        id: cfg
+        run: |
+          if [ -z "$CLEVER_TOKEN" ] || [ -z "$CLEVER_SECRET" ] || [ -z "$CLEVER_APP_ID" ]; then
+            echo "Clever Cloud secrets not set; skipping deploy."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v6
+        if: steps.cfg.outputs.ready == 'true'
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        if: steps.cfg.outputs.ready == 'true'
+        with: { node-version: 22 }
+      - name: Deploy
+        if: steps.cfg.outputs.ready == 'true'
+        run: |
+          npm install -g clever-tools
+          clever link "$CLEVER_APP_ID" --alias staging
+          clever deploy --alias staging --force --same-commit-policy ignore

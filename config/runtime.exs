@@ -48,17 +48,19 @@ if config_env() == :prod do
          |> String.split(",", trim: true)
          |> Enum.map(&String.trim/1)
 
+  # Clever Cloud's PostgreSQL add-on injects POSTGRESQL_ADDON_URI.
   database_url =
-    System.get_env("DATABASE_URL") ||
+    System.get_env("DATABASE_URL") || System.get_env("POSTGRESQL_ADDON_URI") ||
       raise """
-      environment variable DATABASE_URL is missing.
+      environment variable DATABASE_URL (or POSTGRESQL_ADDON_URI) is missing.
       For example: ecto://USER:PASS@HOST/DATABASE
       """
 
   maybe_ipv6 = if System.get_env("ECTO_IPV6") in ~w(true 1), do: [:inet6], else: []
 
   config :asthetix, Asthetix.Repo,
-    # ssl: true,
+    # DATABASE_SSL=true turns on TLS to Postgres (verified against system CAs).
+    ssl: System.get_env("DATABASE_SSL") in ~w(true 1),
     url: database_url,
     pool_size: String.to_integer(System.get_env("POOL_SIZE") || "10"),
     # For machines with several cores, consider starting multiple pools of `pool_size`
@@ -77,7 +79,7 @@ if config_env() == :prod do
       You can generate one by calling: mix phx.gen.secret
       """
 
-  host = System.get_env("PHX_HOST") || "example.com"
+  host = System.get_env("PHX_HOST") || raise("environment variable PHX_HOST is missing")
 
   config :asthetix, :dns_cluster_query, System.get_env("DNS_CLUSTER_QUERY")
 
@@ -91,6 +93,22 @@ if config_env() == :prod do
       ip: {0, 0, 0, 0, 0, 0, 0, 0}
     ],
     secret_key_base: secret_key_base
+
+  # Staging only: keep emails in memory and show them at /staging/mailbox behind
+  # basic auth (spec 07 T0.8). Real sending (Brevo) is configured in M5.
+  case System.get_env("STAGING_MAILBOX_PASSWORD") do
+    password when is_binary(password) and byte_size(password) >= 16 ->
+      config :asthetix, Asthetix.Mailer, adapter: Swoosh.Adapters.Local
+      config :swoosh, local: true
+      config :asthetix, :staging_mailbox, username: "staging", password: password
+
+    _ ->
+      :ok
+  end
+
+  if from = System.get_env("MAIL_FROM") do
+    config :asthetix, :mail_from, {"Asthetix", from}
+  end
 
   # ## SSL Support
   #
