@@ -57,27 +57,25 @@ defmodule Asthetix.Audit do
   """
   @spec record_event(Scope.t() | nil, String.t(), resource() | nil, map(), keyword()) ::
           {:ok, AuditEvent.t()} | {:error, Ecto.Changeset.t()}
-  def record_event(scope, action, subject, metadata \\ %{}, opts \\ []) do
+  def record_event(scope_or_nil, action, subject, metadata \\ %{}, opts \\ []) do
     ensure_no_clinical_payload!(metadata)
     {table, id, _} = if subject, do: describe(subject), else: {nil, nil, %{}}
 
     %{
-      actor_user_id: scope && Scope.user_id(scope),
+      actor_user_id: scope_or_nil && Scope.user_id(scope_or_nil),
       action: action,
       clinic_id: Keyword.get(opts, :clinic_id),
       subject_table: table,
       subject_id: id,
       metadata: metadata,
-      request_id: scope && scope.request_id,
-      ip_hash: (scope && scope.ip_hash) || Keyword.get(opts, :ip_hash)
+      request_id: scope_or_nil && scope_or_nil.request_id,
+      ip_hash: (scope_or_nil && scope_or_nil.ip_hash) || Keyword.get(opts, :ip_hash)
     }
     |> AuditEvent.changeset()
     |> Repo.insert()
   end
 
-  @doc false
-  @spec ensure_no_clinical_payload!(map()) :: :ok
-  def ensure_no_clinical_payload!(metadata) when is_map(metadata) do
+  defp ensure_no_clinical_payload!(metadata) when is_map(metadata) do
     case find_clinical_key(metadata) do
       nil -> :ok
       key -> raise ArgumentError, "audit metadata must not contain clinical data (key: #{key})"
