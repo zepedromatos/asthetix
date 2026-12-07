@@ -1,0 +1,53 @@
+# Runs an allow-listed Phoenix/Ecto generator on a GitHub runner (which can reach hex.pm)
+# and commits the result to the branch that requested it.
+# Usage: write the command (one line) to .github/codegen-request and push on a non-main branch.
+name: codegen
+
+on:
+  push:
+    branches-ignore: [main]
+    paths: [".github/codegen-request"]
+
+permissions:
+  contents: write
+
+jobs:
+  codegen:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: erlef/setup-beam@v1
+        with:
+          version-file: .tool-versions
+          version-type: strict
+
+      - name: Validate request
+        id: req
+        run: |
+          cmd="$(head -n1 .github/codegen-request | tr -d '\r')"
+          case "$cmd" in
+            "mix phx.gen."*|"mix ecto.gen.migration "*|"mix gettext."*) ;;
+            *) echo "::error::Command not allowed: $cmd"; exit 1 ;;
+          esac
+          case "$cmd" in *";"*|*"&"*|*"|"*|*'$'*|*'`'*) echo "::error::Shell metacharacters not allowed"; exit 1 ;; esac
+          echo "cmd=$cmd" >> "$GITHUB_OUTPUT"
+
+      - name: Run generator
+        env:
+          MIX_ENV: dev
+        run: |
+          mix deps.get
+          yes | ${{ steps.req.outputs.cmd }}
+          mix deps.get
+          mix format
+          git rm -q --cached .github/codegen-request || true
+          rm -f .github/codegen-request
+
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "chore(codegen): ${{ steps.req.outputs.cmd }}"
+          git push
