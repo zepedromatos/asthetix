@@ -118,9 +118,21 @@ defmodule Asthetix.DbGuaranteesTest do
   end
 
   describe "Asthetix.Migration" do
+    test "emits one SQL command per statement (prepared statements can't hold several)" do
+      {up, down} = Asthetix.Migration.enable_rls_statements(:t, append: :anywhere)
+      {up2, down2} = Asthetix.Migration.insert_only_statements(:t)
+
+      for stmt <- up ++ down ++ up2 ++ down2 do
+        refute String.contains?(stmt, ";"), "multiple commands in: #{stmt}"
+      end
+    end
+
     test "rejects unsafe table names" do
-      assert_raise ArgumentError, fn -> Asthetix.Migration.insert_only_sql("x; DROP TABLE y") end
-      assert_raise ArgumentError, fn -> Asthetix.Migration.enable_rls_sql("Bad-Name") end
+      assert_raise ArgumentError, fn ->
+        Asthetix.Migration.insert_only_statements("x; DROP TABLE y")
+      end
+
+      assert_raise ArgumentError, fn -> Asthetix.Migration.enable_rls_statements("Bad-Name") end
     end
   end
 
